@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "app": { "name": "漫畫紀錄", "lang": "zh-Hant" },
+  "exportedAt": "2026-12-25T06:00:00.000Z",
+  "count": 3,
+  "items": [
+    {
+      "id": "sample-001",
+      "title": "あひるの空",
+      "kana": "あひるのそら",
+      "readChapters": 40,
+      "totalChapters": null,
+      "status": "沒完",
+      "category": "少年漫畫",
+      "genres": ["運動"],
+      "format": "黑白",
+      "region": "日本",
+      "author": "日向武史",
+      "publisher": "講談社",
+      "favorite": false,
+      "note": "籃球題材",
+      "createdAt": "2026-12-25T06:00:00.000Z",
+      "updatedAt": "2026-12-25T06:00:00.000Z"
+    },
+    {
+      "id": "sample-002",
+      "title": "君の名は。",
+      "kana": "きみのなまえ",
+      "readChapters": 1,
+      "totalChapters": 1,
+      "status": "看完",
+      "category": "少女漫畫",
+      "genres": ["戀愛", "科幻·奇幻"],
+      "format": "彩漫",
+      "region": "日本",
+      "author": "新海誠",
+      "publisher": "角川書店",
+      "favorite": true,
+      "note": "",
+      "createdAt": "2026-12-25T06:00:00.000Z",
+      "updatedAt": "2026-12-25T06:00:00.000Z"
+    },
+    {
+      "id": "sample-003",
+      "title": "賭博默示錄",
+      "kana": "とうはくろじ",
+      "readChapters": 0,
+      "totalChapters": null,
+      "status": "未看",
+      "category": "青年漫畫",
+      "genres": ["賭博", "劇情·人性"],
+      "format": "黑白",
+      "region": "日本",
+      "author": "福本伸行",
+      "publisher": "講談社",
+      "favorite": false,
+      "note": "待補番",
+      "createdAt": "2026-12-25T06:00:00.000Z",
+      "updatedAt": "2026-12-25T06:00:00.000Z"
+    }
+  ]
+}

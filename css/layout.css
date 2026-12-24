@@ -1,0 +1,291 @@
+/* ==========================================================================
+   layout.css
+   版面配置：頁首、工具列、篩選區、主內容、五十音分組列表、響應式容器
+   依賴 variables.css 的變數：
+   --color-bg, --color-surface, --color-surface-2, --color-text,
+   --color-text-muted, --color-border, --color-primary,
+   --radius-sm, --radius-md, --radius-lg,
+   --shadow-sm, --shadow-md,
+   --space-1, --space-2, --space-3, --space-4, --space-5, --space-6,
+   --space-8, --space-10,
+   --font-size-xs, --font-size-sm, --font-size-md, --font-size-lg, --font-size-xl, --font-size-2xl,
+   --container-max, --header-height,
+   --transition-fast
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 全域容器
+   -------------------------------------------------------------------------- */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg, #f7f5fb);
+  color: var(--color-text, #1f1b2e);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC",
+    "PingFang TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 統一的內容寬度限制：頁首、篩選、主內容共用 */
+.app-header,
+.filters,
+.app-main {
+  width: 100%;
+  max-width: var(--container-max, 1100px);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--space-4, 16px);
+  padding-right: var(--space-4, 16px);
+}
+
+/* --------------------------------------------------------------------------
+   2. 頁首
+   -------------------------------------------------------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3, 12px);
+  min-height: var(--header-height, 64px);
+  padding-top: var(--space-3, 12px);
+  padding-bottom: var(--space-3, 12px);
+  background: color-mix(in srgb, var(--color-bg, #f7f5fb) 88%, transparent);
+  border-bottom: 1px solid var(--color-border, #e4dff0);
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+}
+
+.app-title {
+  margin: 0;
+  font-size: var(--font-size-xl, 1.375rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--color-primary, #6b4fbb);
+  white-space: nowrap;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 6px);
+}
+
+/* --------------------------------------------------------------------------
+   3. 篩選區
+   -------------------------------------------------------------------------- */
+.filters {
+  padding-top: var(--space-4, 16px);
+  padding-bottom: var(--space-4, 16px);
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3, 12px);
+  padding: var(--space-4, 16px);
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e4dff0);
+  border-radius: var(--radius-lg, 14px);
+  box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.05));
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1, 4px);
+  min-width: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6580);
+}
+
+.filter-field > span {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.filter-field input[type="search"],
+.filter-field select {
+  min-height: 36px;
+  padding: var(--space-1, 4px) var(--space-3, 12px);
+  border: 1px solid var(--color-border, #e4dff0);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface, #ffffff);
+  color: var(--color-text, #1f1b2e);
+  font-size: var(--font-size-sm, 0.875rem);
+  font-family: inherit;
+  transition: border-color var(--transition-fast, 0.15s) ease,
+    box-shadow var(--transition-fast, 0.15s) ease;
+}
+
+.filter-field input[type="search"]:focus-visible,
+.filter-field select:focus-visible {
+  outline: none;
+  border-color: var(--color-primary, #6b4fbb);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary, #6b4fbb) 22%, transparent);
+}
+
+.filter-field--search {
+  flex: 1 1 200px;
+}
+
+.filter-field--search input {
+  width: 100%;
+}
+
+.filter-field--checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2, 6px);
+  min-height: 36px;
+  padding: 0 var(--space-3, 12px);
+  border: 1px solid var(--color-border, #e4dff0);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-surface, #ffffff);
+  font-size: var(--font-size-sm, 0.875rem);
+  color: var(--color-text, #1f1b2e);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.filter-field--checkbox input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-primary, #6b4fbb);
+}
+
+.filter-field--checkbox:has(input:checked) {
+  border-color: var(--color-primary, #6b4fbb);
+  background: color-mix(in srgb, var(--color-primary, #6b4fbb) 10%, transparent);
+}
+
+.filter-row .btn-ghost {
+  align-self: flex-end;
+  min-height: 36px;
+}
+
+/* --------------------------------------------------------------------------
+   4. 主內容
+   -------------------------------------------------------------------------- */
+.app-main {
+  flex: 1 0 auto;
+  padding-top: var(--space-2, 6px);
+  padding-bottom: var(--space-10, 40px);
+}
+
+.manga-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* 五十音分組區塊 */
+.group-section {
+  margin-bottom: var(--space-6, 32px);
+}
+
+.group-section:last-child {
+  margin-bottom: 0;
+}
+
+.group-header {
+  position: sticky;
+  top: var(--header-height, 64px);
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3, 12px);
+  margin: 0 0 var(--space-3, 12px);
+  padding: var(--space-2, 6px) 0;
+  background: color-mix(in srgb, var(--color-bg, #f7f5fb) 92%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.group-title {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.125rem);
+  font-weight: 800;
+  color: var(--color-primary, #6b4fbb);
+}
+
+.group-count {
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted, #6b6580);
+}
+
+/* 卡片在列表中的排列：寬螢幕可兩欄，窄螢幕單欄 */
+.group-section .manga-card {
+  margin-bottom: var(--space-3, 12px);
+}
+
+/* --------------------------------------------------------------------------
+   5. 頁尾預留（如有需要可加入 footer）
+   -------------------------------------------------------------------------- */
+.app-footer {
+  flex-shrink: 0;
+  padding: var(--space-4, 16px);
+  border-top: 1px solid var(--color-border, #e4dff0);
+  color: var(--color-text-muted, #6b6580);
+  font-size: var(--font-size-xs, 0.75rem);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   6. 對話框在版面中的定位輔助
+   -------------------------------------------------------------------------- */
+.dialog {
+  margin: auto;
+}
+
+/* --------------------------------------------------------------------------
+   7. 響應式：平板與桌面
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .app-header,
+  .filters,
+  .app-main {
+    padding-left: var(--space-6, 32px);
+    padding-right: var(--space-6, 32px);
+  }
+
+  .app-header {
+    flex-wrap: nowrap;
+  }
+
+  .filter-row {
+    padding: var(--space-4, 16px) var(--space-5, 24px);
+  }
+}
+
+@media (min-width: 1024px) {
+  /* 寬螢幕時，同一分組內的卡片可採兩欄排列 */
+  .group-section .manga-card {
+    /* 若未來改用 grid 容器，可在此切換；目前維持單欄確保可讀性 */
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. 減少動態偏好
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .filter-field input,
+  .filter-field select {
+    transition: none;
+  }
+}

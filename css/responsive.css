@@ -1,0 +1,457 @@
+/* ==========================================================================
+   responsive.css
+   響應式微調：斷點版面、行動裝置操作優化、橫向與列印樣式
+   需在 reset.css / variables.css / layout.css / components.css 之後載入
+   依賴變數同 layout.css 與 components.css
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 行動裝置基礎優化（所有尺寸）
+   -------------------------------------------------------------------------- */
+/* 避免 iOS 點擊時出現灰色高亮 */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 確保長標題、作者名不會撐破卡片 */
+.manga-card__title,
+.manga-card__detail dd,
+.manga-card__note {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* 觸控目標最小尺寸：行動裝置上按鈕與星形按鈕加大 */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+  }
+
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .star-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 1.5rem;
+  }
+
+  .manga-card__actions .btn {
+    min-height: 40px;
+    padding: 0 var(--space-3, 12px);
+  }
+
+  .genre-grid label,
+  .form-favorite {
+    min-height: 44px;
+  }
+
+  .filter-field input[type="search"],
+  .filter-field select {
+    min-height: 44px;
+    font-size: 1rem; /* 避免 iOS 聚焦時自動縮放 */
+  }
+
+  .form-field input[type="text"],
+  .form-field input[type="number"],
+  .form-field select,
+  .form-field textarea {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. 超小螢幕（≤ 360px）
+   -------------------------------------------------------------------------- */
+@media (max-width: 360px) {
+  .app-header,
+  .filters,
+  .app-main {
+    padding-left: var(--space-3, 12px);
+    padding-right: var(--space-3, 12px);
+  }
+
+  .app-title {
+    font-size: var(--font-size-lg, 1.125rem);
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header-actions .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 var(--space-2, 6px);
+    font-size: var(--font-size-xs, 0.75rem);
+  }
+
+  .filter-row {
+    padding: var(--space-3, 12px);
+    gap: var(--space-2, 6px);
+  }
+
+  .filter-field {
+    flex: 1 1 100%;
+  }
+
+  .filter-field--checkbox {
+    flex: 0 0 auto;
+  }
+
+  .manga-card {
+    padding: var(--space-3, 12px);
+  }
+
+  .manga-card__details {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .genre-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dialog {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .dialog-body {
+    padding: var(--space-4, 16px);
+  }
+
+  .dialog-header,
+  .dialog-footer {
+    padding-left: var(--space-4, 16px);
+    padding-right: var(--space-4, 16px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. 小手機（≤ 480px）
+   -------------------------------------------------------------------------- */
+@media (max-width: 480px) {
+  .app-header {
+    position: static; /* 小螢幕不 sticky，避免佔用可視高度 */
+  }
+
+  .group-header {
+    top: 0; /* 頁首不再 sticky，分組標題改貼齊頂部 */
+  }
+
+  .app-title {
+    font-size: var(--font-size-lg, 1.125rem);
+  }
+
+  .header-actions {
+    gap: var(--space-2, 6px);
+  }
+
+  .filter-row {
+    align-items: stretch;
+  }
+
+  .filter-field {
+    flex: 1 1 calc(50% - var(--space-2, 6px));
+    min-width: 0;
+  }
+
+  .filter-field--search {
+    flex: 1 1 100%;
+  }
+
+  .filter-field--checkbox {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .filter-row .btn-ghost {
+    flex: 1 1 auto;
+    align-self: stretch;
+  }
+
+  .manga-card__header {
+    align-items: center;
+  }
+
+  .manga-card__details {
+    grid-template-columns: 1fr;
+  }
+
+  .manga-card__actions {
+    justify-content: flex-end;
+  }
+
+  /* 對話框改為底部彈出式外觀 */
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    border-radius: var(--radius-lg, 14px) var(--radius-lg, 14px) 0 0;
+  }
+
+  .dialog[open] {
+    animation: dialog-sheet-in 0.22s ease-out;
+  }
+
+  @keyframes dialog-sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .dialog-footer {
+    position: sticky;
+    bottom: 0;
+  }
+
+  .toast-container {
+    right: var(--space-3, 12px);
+    left: var(--space-3, 12px);
+    bottom: var(--space-3, 12px);
+    align-items: stretch;
+  }
+
+  .toast {
+    max-width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. 大手機 / 小平板（≥ 481px 且 ≤ 767px）
+   -------------------------------------------------------------------------- */
+@media (min-width: 481px) and (max-width: 767px) {
+  .filter-field {
+    flex: 1 1 calc(33.333% - var(--space-3, 12px));
+  }
+
+  .filter-field--search {
+    flex: 1 1 100%;
+  }
+
+  .filter-field--checkbox {
+    flex: 0 0 auto;
+  }
+
+  .manga-card__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .genre-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. 平板（≥ 768px）
+   -------------------------------------------------------------------------- */
+@media (min-width: 768px) {
+  .filter-field {
+    flex: 0 1 auto;
+    min-width: 120px;
+  }
+
+  .filter-field--search {
+    flex: 1 1 220px;
+  }
+
+  .manga-card {
+    padding: var(--space-5, 24px);
+  }
+
+  .manga-card__details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .manga-card__actions {
+    gap: var(--space-3, 12px);
+  }
+
+  .genre-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .dialog {
+    margin: auto;
+    border-radius: var(--radius-lg, 14px);
+  }
+
+  .toast-container {
+    align-items: flex-end;
+  }
+
+  .toast {
+    max-width: 360px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. 桌面（≥ 1024px）
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) {
+  .app-header,
+  .filters,
+  .app-main {
+    padding-left: var(--space-6, 32px);
+    padding-right: var(--space-6, 32px);
+  }
+
+  .app-title {
+    font-size: var(--font-size-2xl, 1.625rem);
+  }
+
+  .filter-row {
+    padding: var(--space-4, 16px) var(--space-5, 24px);
+  }
+
+  .manga-card__details {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* 桌面可選：分組內卡片改兩欄，若 renderList.js 尚未提供 grid 容器，
+     此規則僅作用在 .manga-card 本身，不會自動形成兩欄。
+     若要啟用，請在 renderList.js 將分組內容包在 .group-cards 容器，
+     並取消下方註解。 */
+  /*
+  .group-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4, 16px);
+  }
+
+  .group-cards .manga-card {
+    margin-bottom: 0;
+  }
+  */
+
+  .dialog {
+    width: min(600px, calc(100vw - 64px));
+  }
+
+  .dialog-body {
+    padding: var(--space-6, 32px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   7. 寬螢幕（≥ 1280px）
+   -------------------------------------------------------------------------- */
+@media (min-width: 1280px) {
+  .app-header,
+  .filters,
+  .app-main {
+    max-width: 1200px;
+  }
+
+  .manga-card__details {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. 橫向低高度裝置（手機橫放）
+   -------------------------------------------------------------------------- */
+@media (max-height: 480px) and (orientation: landscape) {
+  .app-header {
+    position: static;
+  }
+
+  .group-header {
+    top: 0;
+  }
+
+  .dialog {
+    max-height: 96dvh;
+  }
+
+  .dialog-body {
+    padding-top: var(--space-3, 12px);
+    padding-bottom: var(--space-3, 12px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. 高對比模式
+   -------------------------------------------------------------------------- */
+@media (prefers-contrast: more) {
+  .manga-card,
+  .filter-row,
+  .dialog {
+    border-width: 2px;
+  }
+
+  .badge {
+    border: 1px solid currentColor;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. 深色模式下的響應式微調
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  .app-header {
+    background: color-mix(in srgb, var(--color-bg, #14121d) 90%, transparent);
+  }
+
+  .group-header {
+    background: color-mix(in srgb, var(--color-bg, #14121d) 92%, transparent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. 列印樣式
+   -------------------------------------------------------------------------- */
+@media print {
+  .app-header,
+  .filters,
+  .manga-card__actions,
+  .star-btn,
+  .toast-container,
+  .dialog {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .manga-card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #999999;
+  }
+
+  .group-header {
+    position: static;
+    background: none;
+    backdrop-filter: none;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}

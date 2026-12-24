@@ -1,0 +1,140 @@
+/* ==========================================================================
+   variables.css
+   設計變數：顏色、間距、字級、圓角、陰影、轉場、版面尺寸
+   需在 reset.css 之後、layout.css 之前載入
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. 淺色模式（預設）
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light dark;
+
+  /* ---- 顏色：背景與表面 ---- */
+  --color-bg: #f7f5fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2eefb;
+
+  /* ---- 顏色：文字 ---- */
+  --color-text: #1f1b2e;
+  --color-text-muted: #6b6580;
+
+  /* ---- 顏色：邊框 ---- */
+  --color-border: #e4dff0;
+
+  /* ---- 顏色：主色 ---- */
+  --color-primary: #6b4fbb;
+  --color-primary-contrast: #ffffff;
+  --color-primary-soft: #efe9fb;
+
+  /* ---- 顏色：語意 ---- */
+  --color-danger: #d64545;
+  --color-danger-contrast: #ffffff;
+  --color-success: #2f9e6f;
+  --color-warning: #d98a1e;
+  --color-star: #b9b3c9;
+  --color-star-active: #f2b01e;
+
+  /* ---- 圓角 ---- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ---- 陰影 ---- */
+  --shadow-sm: 0 1px 3px rgba(20, 18, 29, 0.06);
+  --shadow-md: 0 4px 14px rgba(20, 18, 29, 0.08);
+  --shadow-lg: 0 18px 48px rgba(20, 18, 29, 0.22);
+
+  /* ---- 間距 ---- */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 40px;
+
+  /* ---- 字級 ---- */
+  --font-size-xs: 0.75rem;   /* 12px */
+  --font-size-sm: 0.875rem;  /* 14px */
+  --font-size-md: 1rem;      /* 16px */
+  --font-size-lg: 1.125rem;  /* 18px */
+  --font-size-xl: 1.375rem;  /* 22px */
+  --font-size-2xl: 1.625rem; /* 26px */
+
+  /* ---- 字型 ---- */
+  --font-family-base: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo,
+    Consolas, "Liberation Mono", monospace;
+
+  /* ---- 轉場 ---- */
+  --transition-fast: 0.15s;
+  --transition-base: 0.25s;
+
+  /* ---- 版面尺寸 ---- */
+  --container-max: 1100px;
+  --header-height: 64px;
+
+  /* ---- 層級 ---- */
+  --z-header: 100;
+  --z-group-header: 10;
+  --z-dialog: 200;
+  --z-toast: 1000;
+}
+
+/* --------------------------------------------------------------------------
+   2. 深色模式
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* ---- 顏色：背景與表面 ---- */
+    --color-bg: #14121d;
+    --color-surface: #1e1b2b;
+    --color-surface-2: #2a2638;
+
+    /* ---- 顏色：文字 ---- */
+    --color-text: #ece9f5;
+    --color-text-muted: #a49dbb;
+
+    /* ---- 顏色：邊框 ---- */
+    --color-border: #2f2a42;
+
+    /* ---- 顏色：主色 ---- */
+    --color-primary: #a98cf0;
+    --color-primary-contrast: #14121d;
+    --color-primary-soft: #2b2440;
+
+    /* ---- 顏色：語意 ---- */
+    --color-danger: #ef6b6b;
+    --color-danger-contrast: #14121d;
+    --color-success: #6fd3a4;
+    --color-warning: #f0b45a;
+    --color-star: #5a5470;
+    --color-star-active: #f2b01e;
+
+    /* ---- 陰影：深色模式加深 ---- */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. 高對比模式微調
+   -------------------------------------------------------------------------- */
+@media (prefers-contrast: more) {
+  :root {
+    --color-border: #8f87a8;
+    --color-text-muted: #4a4560;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --color-border: #8f87a8;
+    --color-text-muted: #c9c3dc;
+  }
+}

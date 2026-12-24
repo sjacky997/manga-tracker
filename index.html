@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6b4fbb">
+  <meta name="description" content="個人漫畫閱讀紀錄：記錄標題、話數、狀態、類別、類型、形式、地區、作者與出版社，支援五十音排序、收藏與 JSON 備份。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="漫畫紀錄">
+  <title>漫畫紀錄</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+
+  <!-- 樣式 -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <noscript>
+    <p class="noscript-warning">此應用需要啟用 JavaScript 才能使用。</p>
+  </noscript>
+
+  <!-- 頁首：標題與主要操作 -->
+  <header class="app-header">
+    <h1 class="app-title">漫畫紀錄</h1>
+    <div class="header-actions">
+      <button type="button" id="btn-add" class="btn btn-primary">新增漫畫</button>
+      <button type="button" id="btn-export" class="btn">匯出 JSON</button>
+      <button type="button" id="btn-import" class="btn">匯入 JSON</button>
+      <input type="file" id="input-import" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <!-- 篩選區 -->
+  <section class="filters" aria-label="篩選與搜尋">
+    <div class="filter-row">
+      <label class="filter-field filter-field--search">
+        <span>搜尋</span>
+        <input type="search" id="filter-search" placeholder="標題或作者" autocomplete="off">
+      </label>
+
+      <label class="filter-field">
+        <span>狀態</span>
+        <select id="filter-status">
+          <option value="">全部</option>
+          <option value="未看">未看</option>
+          <option value="沒完">沒完</option>
+          <option value="看完">看完</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>類別</span>
+        <select id="filter-category">
+          <option value="">全部</option>
+          <option value="少年漫畫">少年漫畫</option>
+          <option value="少女漫畫">少女漫畫</option>
+          <option value="青年漫畫">青年漫畫</option>
+          <option value="女性漫畫">女性漫畫</option>
+          <option value="TL">TL</option>
+          <option value="BL">BL</option>
+          <option value="成人向漫畫">成人向漫畫</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>類型</span>
+        <select id="filter-genre">
+          <option value="">全部</option>
+          <option value="戀愛">戀愛</option>
+          <option value="科幻·奇幻">科幻·奇幻</option>
+          <option value="動作·冒險">動作·冒險</option>
+          <option value="運動">運動</option>
+          <option value="懸疑推理">懸疑推理</option>
+          <option value="搞笑喜劇">搞笑喜劇</option>
+          <option value="劇情·人性">劇情·人性</option>
+          <option value="恐怖">恐怖</option>
+          <option value="美食">美食</option>
+          <option value="歷史">歷史</option>
+          <option value="職場">職場</option>
+          <option value="不良·黑道">不良·黑道</option>
+          <option value="賭博">賭博</option>
+          <option value="醫療">醫療</option>
+          <option value="夜生活">夜生活</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>形式</span>
+        <select id="filter-format">
+          <option value="">全部</option>
+          <option value="黑白">黑白</option>
+          <option value="彩漫">彩漫</option>
+        </select>
+      </label>
+
+      <label class="filter-field">
+        <span>地區</span>
+        <select id="filter-region">
+          <option value="">全部</option>
+          <option value="日本">日本</option>
+          <option value="中國">中國</option>
+          <option value="韓國">韓國</option>
+          <option value="美國">美國</option>
+        </select>
+      </label>
+
+      <label class="filter-field filter-field--checkbox">
+        <input type="checkbox" id="filter-favorite">
+        <span>只看收藏</span>
+      </label>
+
+      <button type="button" id="btn-reset-filters" class="btn btn-ghost">重設篩選</button>
+    </div>
+
+    <p class="filter-summary" id="filter-summary" hidden></p>
+  </section>
+
+  <!-- 主內容：五十音分組列表 -->
+  <main class="app-main">
+    <div id="manga-list" class="manga-list" aria-live="polite"></div>
+    <p id="empty-state" class="empty-state" hidden>
+      尚無漫畫紀錄，點擊「新增漫畫」開始建立你的清單。
+    </p>
+  </main>
+
+  <!-- 新增／編輯漫畫表單 -->
+  <dialog id="manga-form-dialog" class="dialog" aria-labelledby="form-title">
+    <form id="manga-form" class="manga-form" novalidate>
+      <header class="dialog-header">
+        <h2 id="form-title">新增漫畫</h2>
+        <button type="button" id="btn-form-close" class="btn-icon" aria-label="關閉表單">×</button>
+      </header>
+
+      <div class="dialog-body">
+        <input type="hidden" id="field-id" name="id">
+
+        <label class="form-field">
+          <span>標題 <em class="required">*</em></span>
+          <input type="text" id="field-title" name="title" required autocomplete="off" placeholder="例如：我的英雄學院">
+        </label>
+
+        <label class="form-field">
+          <span>假名排序鍵（平假名）</span>
+          <input type="text" id="field-kana" name="kana" autocomplete="off" placeholder="例如：ぼくのヒーローアカデミア">
+          <small class="form-hint">用於五十音分組排序；請填平假名。留空會歸入「其他」。</small>
+        </label>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>已看話數</span>
+            <input type="number" id="field-read" name="readChapters" min="0" step="1" inputmode="numeric">
+          </label>
+          <label class="form-field">
+            <span>總話數</span>
+            <input type="number" id="field-total" name="totalChapters" min="0" step="1" inputmode="numeric">
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>狀態</span>
+            <select id="field-status" name="status">
+              <option value="未看">未看</option>
+              <option value="沒完">沒完</option>
+              <option value="看完">看完</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>類別</span>
+            <select id="field-category" name="category">
+              <option value="">未分類</option>
+              <option value="少年漫畫">少年漫畫</option>
+              <option value="少女漫畫">少女漫畫</option>
+              <option value="青年漫畫">青年漫畫</option>
+              <option value="女性漫畫">女性漫畫</option>
+              <option value="TL">TL</option>
+              <option value="BL">BL</option>
+              <option value="成人向漫畫">成人向漫畫</option>
+            </select>
+          </label>
+        </div>
+
+        <fieldset class="form-field form-genres">
+          <legend>類型（可多選）</legend>
+          <div class="genre-grid">
+            <label><input type="checkbox" name="genres" value="戀愛"> 戀愛</label>
+            <label><input type="checkbox" name="genres" value="科幻·奇幻"> 科幻·奇幻</label>
+            <label><input type="checkbox" name="genres" value="動作·冒險"> 動作·冒險</label>
+            <label><input type="checkbox" name="genres" value="運動"> 運動</label>
+            <label><input type="checkbox" name="genres" value="懸疑推理"> 懸疑推理</label>
+            <label><input type="checkbox" name="genres" value="搞笑喜劇"> 搞笑喜劇</label>
+            <label><input type="checkbox" name="genres" value="劇情·人性"> 劇情·人性</label>
+            <label><input type="checkbox" name="genres" value="恐怖"> 恐怖</label>
+            <label><input type="checkbox" name="genres" value="美食"> 美食</label>
+            <label><input type="checkbox" name="genres" value="歷史"> 歷史</label>
+            <label><input type="checkbox" name="genres" value="職場"> 職場</label>
+            <label><input type="checkbox" name="genres" value="不良·黑道"> 不良·黑道</label>
+            <label><input type="checkbox" name="genres" value="賭博"> 賭博</label>
+            <label><input type="checkbox" name="genres" value="醫療"> 醫療</label>
+            <label><input type="checkbox" name="genres" value="夜生活"> 夜生活</label>
+          </div>
+        </fieldset>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>形式</span>
+            <select id="field-format" name="format">
+              <option value="">未指定</option>
+              <option value="黑白">黑白</option>
+              <option value="彩漫">彩漫</option>
+            </select>
+          </label>
+          <label class="form-field">
+            <span>地區</span>
+            <select id="field-region" name="region">
+              <option value="">未指定</option>
+              <option value="日本">日本</option>
+              <option value="中國">中國</option>
+              <option value="韓國">韓國</option>
+              <option value="美國">美國</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>作者</span>
+            <input type="text" id="field-author" name="author" autocomplete="off">
+          </label>
+          <label class="form-field">
+            <span>出版社</span>
+            <input type="text" id="field-publisher" name="publisher" autocomplete="off">
+          </label>
+        </div>
+
+        <label class="form-field form-favorite">
+          <input type="checkbox" id="field-favorite" name="favorite">
+          <span>加入收藏（星形標籤）</span>
+        </label>
+
+        <label class="form-field">
+          <span>備註</span>
+          <textarea id="field-note" name="note" rows="3" placeholder="選填"></textarea>
+        </label>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" id="btn-form-cancel" class="btn">取消</button>
+        <button type="submit" id="btn-form-submit" class="btn btn-primary">儲存</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- 通用確認對話框 -->
+  <dialog id="confirm-dialog" class="dialog dialog-confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">確認</h2>
+    <p id="confirm-message"></p>
+    <footer class="dialog-footer">
+      <button type="button" id="btn-confirm-cancel" class="btn">取消</button>
+      <button type="button" id="btn-confirm-ok" class="btn btn-danger">確認</button>
+    </footer>
+  </dialog>
+
+  <!-- Toast 容器 -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- 主程式入口（ES Module） -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
