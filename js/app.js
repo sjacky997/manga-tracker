@@ -24,7 +24,7 @@ import {
   resetFiltersUI,
   setFilterSummary,
 } from "./ui/filtersUI.js";
-import { showToast } from "./ui/toast.js";
+import { showToast } from "./ui/statusLine.js";
 import { confirmDialog } from "./ui/confirmDialog.js";
 import { t } from "./i18n.js";
 

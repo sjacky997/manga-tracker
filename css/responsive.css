@@ -218,15 +218,10 @@ html {
     bottom: 0;
   }
 
-  .toast-container {
-    right: var(--space-3, 12px);
-    left: var(--space-3, 12px);
-    bottom: var(--space-3, 12px);
-    align-items: stretch;
-  }
-
-  .toast {
-    max-width: 100%;
+  .status-line {
+    font-size: 0.85rem;
+    padding: 7px 12px;
+    max-width: calc(100vw - 24px);
   }
 }
 
@@ -287,13 +282,6 @@ html {
     border-radius: var(--radius-lg, 14px);
   }
 
-  .toast-container {
-    align-items: flex-end;
-  }
-
-  .toast {
-    max-width: 360px;
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -397,7 +385,7 @@ html {
   .filters,
   .manga-card__tools,
   .star-btn,
-  .toast-container,
+  .status-line,
   .dialog {
     display: none !important;
   }

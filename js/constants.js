@@ -28,9 +28,6 @@ export const APP_NAME = "漫畫紀錄";
 export const APP_SHORT_NAME = "漫畫紀錄";
 export const APP_LANG = "zh-Hant";
 
-/** 建置標記：必須與 index.html 的 <meta name="app-build"> 一致，用於偵測新舊檔案混搭 */
-export const APP_BUILD = "2026-12-27.13";
-
 /** 匯出 JSON 的 schema 版本；格式不相容時遞增 */
 export const EXPORT_SCHEMA_VERSION = 1;
 
@@ -125,7 +122,7 @@ export const REQUIRED_FIELDS = Object.freeze(["title", "status"]);
    6. UI 常數
    -------------------------------------------------------------------------- */
 
-/** Toast 類型（ui/toast.js 使用） */
+/** Toast 類型（ui/statusLine.js 使用） */
 export const TOAST_TYPES = Object.freeze({
   SUCCESS: "success",
   ERROR: "error",

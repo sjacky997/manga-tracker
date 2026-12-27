@@ -7,7 +7,7 @@
    不阻塞應用啟動；所有失敗只記錄，不拋出未捕捉錯誤
    ========================================================================== */
 
-import { showToast } from "./ui/toast.js";
+import { showToast } from "./ui/statusLine.js";
 import { confirmDialog } from "./ui/confirmDialog.js";
 import { TOAST_TYPES } from "./constants.js";
 import { t } from "./i18n.js";

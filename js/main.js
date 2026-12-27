@@ -6,10 +6,9 @@
 
 import { init as initApp } from "./app.js";
 import { initPWA } from "./pwa.js";
-import { showToast } from "./ui/toast.js";
+import { showToast } from "./ui/statusLine.js";
 import { $ } from "./utils/dom.js";
 import { applyI18n, t } from "./i18n.js";
-import { APP_BUILD } from "./constants.js";
 
 /* --------------------------------------------------------------------------
    1. 啟動狀態
@@ -26,24 +25,6 @@ async function bootstrap() {
     return;
   }
   started = true;
-
-  // 先把實際執行的版本寫到頁首，任何時候截圖都能確認新舊
-  stampVersion();
-
-  // 建置標記：DevTools Console 第一行就能確認目前載入的是哪一版
-  const buildMeta = document.querySelector('meta[name="app-build"]');
-  const pageBuild = buildMeta ? buildMeta.getAttribute("content") : "";
-  console.info("[main] build", APP_BUILD, "| page", pageBuild || "(未標記)");
-
-  // 新舊檔案混搭偵測：HTML 是新的、js 是舊的（或反之）時直接講清楚
-  if (pageBuild && pageBuild !== APP_BUILD) {
-    renderFatalError(
-      t("main.versionMismatch") +
-        `（HTML ${pageBuild} / JS ${APP_BUILD}）` +
-        t("main.versionMismatchHint")
-    );
-    return;
-  }
 
   // 先套用介面語言，避免以錯誤語言閃一下
   applyI18n();
@@ -77,20 +58,6 @@ async function bootstrap() {
 /* --------------------------------------------------------------------------
    3. 啟動失敗的降級顯示
    -------------------------------------------------------------------------- */
-
-/**
- * 把實際執行的 JS 版本寫到頁首標記，方便一眼判斷新舊檔是否混搭。
- */
-function stampVersion() {
-  const el = $("#app-version");
-  if (!el) {
-    return;
-  }
-  const meta = document.querySelector('meta[name="app-build"]');
-  const pageBuild = meta ? meta.getAttribute("content") : "";
-  el.textContent = `v${APP_BUILD}`;
-  el.title = `JS 建置版本 ${APP_BUILD}｜HTML ${pageBuild || "未標記"}`;
-}
 
 function renderFatalError(message) {
   // 已由應用自己處理錯誤，關掉看門狗的保底橫幅，避免重複提示

@@ -1,7 +1,7 @@
 /* ==========================================================================
    backupReminder.js
    備份提醒：記錄上次匯出時間、超過間隔天數時提示備份
-   依賴：constants.js、utils/date.js、ui/toast.js、db.js
+   依賴：constants.js、utils/date.js、ui/statusLine.js、db.js
    不直接操作 DOM 以外的模組；不修改漫畫資料
    ========================================================================== */
 
@@ -13,7 +13,7 @@ import {
   TOAST_TYPES,
 } from "../constants.js";
 import { daysSince, nowIso, formatLocalDateTime } from "../utils/date.js";
-import { showToast } from "../ui/toast.js";
+import { showToast } from "../ui/statusLine.js";
 import { countManga } from "../db.js";
 import { t } from "../i18n.js";
 

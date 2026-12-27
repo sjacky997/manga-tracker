@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="app-build" content="2026-12-27.13">
   <meta name="theme-color" content="#6b4fbb">
   <meta name="description" content="個人漫畫閱讀紀錄：記錄標題、話數、狀態、類別、類型、形式、地區、作者與出版社，支援五十音排序、收藏與 JSON 備份。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -31,7 +30,6 @@
   <!-- 頁首：標題與主要操作 -->
   <header class="app-header">
     <h1 class="app-title" data-i18n="app.title">漫畫紀錄</h1>
-    <span class="app-version" id="app-version" title="HTML 建置版本；主程式載入後會顯示實際執行的 JS 版本">v2026-12-27.13</span>
     <div class="header-actions">
       <button type="button" id="btn-add" class="btn btn-primary" data-i18n="btn.add">新增漫畫</button>
       <button type="button" id="btn-export" class="btn" data-i18n="btn.export">匯出 JSON</button>
@@ -42,6 +40,9 @@
               title="清除全部紀錄（清除前請先匯出備份）">清除全部</button>
     </div>
   </header>
+
+  <!-- 操作回饋：整頁只有這一條，新訊息覆蓋舊訊息 -->
+  <p id="status-line" class="status-line" role="status" aria-live="polite" hidden></p>
 
   <!-- 篩選區 -->
   <section class="filters" aria-label="篩選與搜尋" data-i18n-aria-label="filter.aria">
@@ -307,7 +308,6 @@
   </dialog>
 
   <!-- Toast 容器 -->
-  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     /* 啟動看門狗 + 入口載入：
@@ -387,80 +387,10 @@
         );
       }, 1800);
 
-      /* 本機環境：先註銷舊 SW、清掉本應用快取，再載入模組，
-         避免「新的 HTML 配到舊的 js」造成按鈕沒反應或篩選失效。 */
-      function isLocalHost() {
-        var host = String(location.hostname || "").toLowerCase();
-        return (
-          host === "localhost" ||
-          host === "127.0.0.1" ||
-          host === "0.0.0.0" ||
-          host === "[::1]" ||
-          host === "::1" ||
-          /\.localhost$/.test(host)
-        );
-      }
-
-      function purgeLocalCaches() {
-        var tasks = [];
-
-        try {
-          if ("serviceWorker" in navigator) {
-            tasks.push(
-              navigator.serviceWorker
-                .getRegistrations()
-                .then(function (regs) {
-                  return Promise.all(
-                    regs.map(function (reg) { return reg.unregister(); })
-                  );
-                })
-                .catch(function () {})
-            );
-          }
-        } catch (err) {
-          /* 忽略 */
-        }
-
-        try {
-          if (window.caches) {
-            tasks.push(
-              caches
-                .keys()
-                .then(function (keys) {
-                  return Promise.all(
-                    keys
-                      .filter(function (key) {
-                        return key.indexOf("manga-tracker") === 0;
-                      })
-                      .map(function (key) { return caches.delete(key); })
-                  );
-                })
-                .catch(function () {})
-            );
-          }
-        } catch (err) {
-          /* 忽略 */
-        }
-
-        return Promise.all(tasks);
-      }
-
-      function startApp() {
-        import("./js/main.js").catch(function (err) {
-          var msg = (err && (err.message || String(err))) || "未知錯誤";
-          reportBootFailure(
-            "模組載入或執行失敗：" +
-              msg +
-              "（若提到 export 對不上，代表頁面與 js 檔版本不一致：整包覆蓋後強制重新載入一次）"
-          );
-        });
-      }
-
-      if (isLocalHost()) {
-        purgeLocalCaches().then(startApp, startApp);
-      } else {
-        startApp();
-      }
+      import("./js/main.js").catch(function (err) {
+        var msg = (err && (err.message || String(err))) || "未知錯誤";
+        reportBootFailure("模組載入或執行失敗：" + msg);
+      });
     })();
   </script>
 </body>

@@ -77,21 +77,6 @@ body {
   white-space: nowrap;
 }
 
-/* 版本標記：HTML 靜態值為 HTML 建置版本，主程式啟動後改成實際執行的 JS 版本 */
-.app-version {
-  align-self: center;
-  margin-left: -8px;
-  padding: 2px 6px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border, rgba(255, 255, 255, 0.16));
-  font-size: 0.7rem;
-  line-height: 1.4;
-  color: var(--color-text-muted, inherit);
-  opacity: 0.75;
-  white-space: nowrap;
-  user-select: text;
-}
-
 .header-actions {
   display: flex;
   flex-wrap: wrap;

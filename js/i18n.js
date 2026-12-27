@@ -30,8 +30,6 @@ const MESSAGES = Object.freeze({
 
   /* ---- 應用 ---- */
   "app.title": "漫畫紀錄",
-  "main.versionMismatch": "頁面與程式版本不一致，請清掉快取後重新載入。",
-  "main.versionMismatchHint": "做法：DevTools → Application → Service Workers 按 Unregister、Cache Storage 全部刪除，再按 Cmd+Shift+R（不要按 Clear site data，會清掉你的漫畫資料）。",
   "app.noscript": "此應用需要啟用 JavaScript 才能使用。",
 
   /* ---- 通用 ---- */
