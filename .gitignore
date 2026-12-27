@@ -1,0 +1,19 @@
+# 依賴
+node_modules/
+
+# 系統雜檔
+.DS_Store
+Thumbs.db
+
+# 打包成品
+*.zip
+
+# 本機備份與真實資料（不進版控）
+*.local.json
+data/backup-*.json
+!data/sample-export.json
+
+# 編輯器
+.vscode/
+.idea/
+*.log

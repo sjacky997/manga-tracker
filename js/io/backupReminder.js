@@ -15,6 +15,7 @@ import {
 import { daysSince, nowIso, formatLocalDateTime } from "../utils/date.js";
 import { showToast } from "../ui/toast.js";
 import { countManga } from "../db.js";
+import { t } from "../i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 模組狀態
@@ -214,10 +215,7 @@ export async function maybeRemindBackup() {
   if (!lastBackupAt) {
     remindedThisSession = true;
 
-    showToast(
-      `尚未備份過。建議匯出 JSON 備份你的 ${count} 筆漫畫紀錄。`,
-      TOAST_TYPES.WARNING
-    );
+    showToast(t("backup.never", { count }), TOAST_TYPES.WARNING);
 
     return { reminded: true, reason: "never-backed-up" };
   }
@@ -231,12 +229,9 @@ export async function maybeRemindBackup() {
     remindedThisSession = true;
 
     const lastText = formatLocalDateTime(lastBackupAt);
-    const lastPart = lastText ? `（上次：${lastText}）` : "";
+    const lastPart = lastText ? t("backup.lastPart", { time: lastText }) : "";
 
-    showToast(
-      `上次備份是 ${days} 天前${lastPart}，建議匯出 JSON 備份。`,
-      TOAST_TYPES.WARNING
-    );
+    showToast(t("backup.stale", { days, lastPart }), TOAST_TYPES.WARNING);
 
     return { reminded: true, reason: "interval-elapsed" };
   }

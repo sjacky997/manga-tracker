@@ -6,6 +6,7 @@
 
 import { validateManga } from "../validation.js";
 import { getKanaRow, OTHER_ROW } from "../kana.js";
+import { t, labelForRow } from "../i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 模組狀態
@@ -54,9 +55,6 @@ function ensureInit() {
   if (kanaInput) {
     if (kanaInput.parentElement) {
       kanaHintEl = kanaInput.parentElement.querySelector(".form-hint");
-      if (kanaHintEl) {
-        kanaHintEl.dataset.defaultText = kanaHintEl.textContent || "";
-      }
     }
     kanaInput.addEventListener("input", updateKanaHint);
   }
@@ -102,7 +100,7 @@ export function openForm({ mode = "create", record = null, onSubmit } = {}) {
   currentOnSubmit = typeof onSubmit === "function" ? onSubmit : null;
   submitting = false;
 
-  setTitle(mode === "edit" ? "編輯漫畫" : "新增漫畫");
+  setTitle(mode === "edit" ? t("form.editTitle") : t("form.createTitle"));
   setError("");
   fillForm(record);
   updateKanaHint();
@@ -243,7 +241,7 @@ function updateKanaHint() {
   }
 
   const value = String(kanaInput.value || "").trim();
-  const defaultText = kanaHintEl.dataset.defaultText || "";
+  const defaultText = t("form.kanaHint");
 
   if (!value) {
     kanaHintEl.textContent = defaultText;
@@ -252,10 +250,9 @@ function updateKanaHint() {
 
   const row = getKanaRow(value);
   if (row === OTHER_ROW) {
-    kanaHintEl.textContent =
-      "無法辨識為平假名開頭，將歸入「其他」分組。";
+    kanaHintEl.textContent = t("form.kanaUnknown");
   } else {
-    kanaHintEl.textContent = `已辨識：${row}`;
+    kanaHintEl.textContent = t("form.kanaDetected", { row: labelForRow(row) });
   }
 }
 
@@ -274,7 +271,7 @@ async function handleSubmit(event) {
   const validation = validateManga(data);
 
   if (!validation.valid) {
-    const msg = validation.errors[0] || "資料驗證失敗。";
+    const msg = validation.errors[0] || t("form.invalid");
     setError(msg);
     return;
   }
@@ -306,7 +303,7 @@ async function handleSubmit(event) {
     }
   } catch (err) {
     console.error("[form] 提交失敗：", err);
-    setError("儲存失敗，請稍後再試。");
+    setError(t("form.saveFailed"));
   } finally {
     submitting = false;
     if (submitEl) {

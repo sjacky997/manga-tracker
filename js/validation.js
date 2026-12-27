@@ -14,6 +14,7 @@ import {
   DEFAULT_STATUS,
 } from "./models.js";
 import { getKanaRow, OTHER_ROW } from "./kana.js";
+import { t } from "./i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 欄位長度上限
@@ -70,15 +71,15 @@ function parseChapterCount(raw, label) {
   const num = Number(raw);
 
   if (!Number.isFinite(num)) {
-    return { value: null, error: `${label}必須是數字。` };
+    return { value: null, error: t("val.mustBeNumber", { label }) };
   }
 
   if (num < 0) {
-    return { value: null, error: `${label}不可為負數。` };
+    return { value: null, error: t("val.noNegative", { label }) };
   }
 
   if (!Number.isInteger(num)) {
-    return { value: null, error: `${label}必須是整數。` };
+    return { value: null, error: t("val.mustBeInteger", { label }) };
   }
 
   return { value: num, error: null };
@@ -136,18 +137,18 @@ export function validateManga(data) {
   const warnings = [];
 
   if (!data || typeof data !== "object" || Array.isArray(data)) {
-    errors.push("資料格式錯誤，必須是物件。");
-    fieldErrors._form = "資料格式錯誤。";
+    errors.push(t("val.notObject"));
+    fieldErrors._form = t("val.notObject");
     return { valid: false, errors, fieldErrors, warnings };
   }
 
   /* ---- 標題 ---- */
   const title = toTrimmed(data.title);
   if (!title) {
-    errors.push("標題為必填欄位。");
-    fieldErrors.title = "請輸入標題。";
+    errors.push(t("val.titleRequired"));
+    fieldErrors.title = t("val.titleRequiredField");
   } else if (!isWithinMax(title, MAX_LENGTH.title)) {
-    const msg = `標題不可超過 ${MAX_LENGTH.title} 個字元。`;
+    const msg = t("val.titleTooLong", { max: MAX_LENGTH.title });
     errors.push(msg);
     fieldErrors.title = msg;
   }
@@ -156,15 +157,13 @@ export function validateManga(data) {
   const kana = toTrimmed(data.kana);
   if (kana) {
     if (!isWithinMax(kana, MAX_LENGTH.kana)) {
-      const msg = `假名排序鍵不可超過 ${MAX_LENGTH.kana} 個字元。`;
+      const msg = t("val.kanaTooLong", { max: MAX_LENGTH.kana });
       errors.push(msg);
       fieldErrors.kana = msg;
     } else {
       const row = getKanaRow(kana);
       if (row === OTHER_ROW) {
-        warnings.push(
-          "假名排序鍵無法辨識為平假名開頭，將歸入「其他」分組。"
-        );
+        warnings.push(t("val.kanaUnknown"));
       }
     }
   }
@@ -172,51 +171,51 @@ export function validateManga(data) {
   /* ---- 狀態 ---- */
   const status = toTrimmed(data.status);
   if (!status) {
-    errors.push("請選擇狀態。");
-    fieldErrors.status = "請選擇狀態。";
+    errors.push(t("val.statusRequired"));
+    fieldErrors.status = t("val.statusRequired");
   } else if (!STATUS_VALUES.includes(status)) {
-    errors.push(`狀態「${status}」無效。`);
-    fieldErrors.status = "狀態選項無效。";
+    errors.push(t("val.statusValueInvalid", { value: status }));
+    fieldErrors.status = t("val.statusInvalid");
   }
 
   /* ---- 類別（可選） ---- */
   const category = toTrimmed(data.category);
   if (category && !CATEGORY_VALUES.includes(category)) {
-    errors.push(`類別「${category}」無效。`);
-    fieldErrors.category = "類別選項無效。";
+    errors.push(t("val.categoryValueInvalid", { value: category }));
+    fieldErrors.category = t("val.categoryInvalid");
   }
 
   /* ---- 類型（可選，可多選） ---- */
   let genresRaw = data.genres;
   if (genresRaw != null && !Array.isArray(genresRaw) && typeof genresRaw !== "string") {
-    errors.push("類型格式錯誤，必須是陣列或字串。");
-    fieldErrors.genres = "類型格式錯誤。";
+    errors.push(t("val.genresFormat"));
+    fieldErrors.genres = t("val.genresFormat");
   } else {
     const genres = toGenreArray(genresRaw);
     const invalidGenres = genres.filter((g) => !GENRE_VALUES.includes(g));
     if (invalidGenres.length > 0) {
-      errors.push(`類型「${invalidGenres[0]}」無效。`);
-      fieldErrors.genres = "包含無效的類型選項。";
+      errors.push(t("val.genreValueInvalid", { value: invalidGenres[0] }));
+      fieldErrors.genres = t("val.genresInvalidOption");
     }
   }
 
   /* ---- 形式（可選） ---- */
   const format = toTrimmed(data.format);
   if (format && !FORMAT_VALUES.includes(format)) {
-    errors.push(`形式「${format}」無效。`);
-    fieldErrors.format = "形式選項無效。";
+    errors.push(t("val.formatValueInvalid", { value: format }));
+    fieldErrors.format = t("val.formatInvalid");
   }
 
   /* ---- 地區（可選） ---- */
   const region = toTrimmed(data.region);
   if (region && !REGION_VALUES.includes(region)) {
-    errors.push(`地區「${region}」無效。`);
-    fieldErrors.region = "地區選項無效。";
+    errors.push(t("val.regionValueInvalid", { value: region }));
+    fieldErrors.region = t("val.regionInvalid");
   }
 
   /* ---- 話數 ---- */
-  const readResult = parseChapterCount(data.readChapters, "已看話數");
-  const totalResult = parseChapterCount(data.totalChapters, "總話數");
+  const readResult = parseChapterCount(data.readChapters, t("val.readLabel"));
+  const totalResult = parseChapterCount(data.totalChapters, t("val.totalLabel"));
 
   if (readResult.error) {
     errors.push(readResult.error);
@@ -235,30 +234,30 @@ export function validateManga(data) {
     totalResult.value != null &&
     readResult.value > totalResult.value
   ) {
-    const msg = "已看話數不可超過總話數。";
+    const msg = t("val.readExceedsTotal");
     errors.push(msg);
     fieldErrors.readChapters = msg;
-    fieldErrors.totalChapters = "總話數不可小於已看話數。";
+    fieldErrors.totalChapters = t("val.totalBelowRead");
   }
 
   /* ---- 作者、出版社、備註（可選） ---- */
   const author = toTrimmed(data.author);
   if (!isWithinMax(author, MAX_LENGTH.author)) {
-    const msg = `作者不可超過 ${MAX_LENGTH.author} 個字元。`;
+    const msg = t("val.authorTooLong", { max: MAX_LENGTH.author });
     errors.push(msg);
     fieldErrors.author = msg;
   }
 
   const publisher = toTrimmed(data.publisher);
   if (!isWithinMax(publisher, MAX_LENGTH.publisher)) {
-    const msg = `出版社不可超過 ${MAX_LENGTH.publisher} 個字元。`;
+    const msg = t("val.publisherTooLong", { max: MAX_LENGTH.publisher });
     errors.push(msg);
     fieldErrors.publisher = msg;
   }
 
   const note = data.note == null ? "" : String(data.note).trim();
   if (!isWithinMax(note, MAX_LENGTH.note)) {
-    const msg = `備註不可超過 ${MAX_LENGTH.note} 個字元。`;
+    const msg = t("val.noteTooLong", { max: MAX_LENGTH.note });
     errors.push(msg);
     fieldErrors.note = msg;
   }
@@ -270,8 +269,8 @@ export function validateManga(data) {
     typeof data.favorite !== "number" &&
     typeof data.favorite !== "string"
   ) {
-    errors.push("收藏欄位格式錯誤。");
-    fieldErrors.favorite = "收藏欄位格式錯誤。";
+    errors.push(t("val.favoriteFormat"));
+    fieldErrors.favorite = t("val.favoriteFormat");
   }
 
   return {
@@ -323,7 +322,7 @@ export function validateImportData(data) {
   const warnings = [];
 
   if (!data || typeof data !== "object") {
-    errors.push("檔案內容不是有效的 JSON 物件。");
+    errors.push(t("val.fileNotObject"));
     return {
       valid: false,
       errors,
@@ -343,7 +342,7 @@ export function validateImportData(data) {
   } else if (Array.isArray(data.items)) {
     rawItems = data.items;
   } else {
-    errors.push("找不到 items 陣列，無法匯入。");
+    errors.push(t("val.noItems"));
     return {
       valid: false,
       errors,
@@ -364,13 +363,13 @@ export function validateImportData(data) {
     if (result.valid) {
       validItems.push(item);
     } else {
-      const firstError = result.errors[0] || "資料無效。";
-      errors.push(`第 ${index + 1} 筆：${firstError}`);
+      const firstError = result.errors[0] || t("val.invalidData");
+      errors.push(t("val.itemPrefix", { index: index + 1, message: firstError }));
     }
 
     if (result.warnings && result.warnings.length > 0) {
       for (const w of result.warnings) {
-        warnings.push(`第 ${index + 1} 筆：${w}`);
+        warnings.push(t("val.itemPrefix", { index: index + 1, message: w }));
       }
     }
   });
@@ -403,10 +402,10 @@ export function validateField(field, value) {
     case "title": {
       const title = toTrimmed(value);
       if (!title) {
-        return "請輸入標題。";
+        return t("val.titleRequiredField");
       }
       if (!isWithinMax(title, MAX_LENGTH.title)) {
-        return `標題不可超過 ${MAX_LENGTH.title} 個字元。`;
+        return t("val.titleTooLong", { max: MAX_LENGTH.title });
       }
       return "";
     }
@@ -417,7 +416,7 @@ export function validateField(field, value) {
         return "";
       }
       if (!isWithinMax(kana, MAX_LENGTH.kana)) {
-        return `假名排序鍵不可超過 ${MAX_LENGTH.kana} 個字元。`;
+        return t("val.kanaTooLong", { max: MAX_LENGTH.kana });
       }
       return "";
     }
@@ -425,10 +424,10 @@ export function validateField(field, value) {
     case "status": {
       const status = toTrimmed(value);
       if (!status) {
-        return "請選擇狀態。";
+        return t("val.statusRequired");
       }
       if (!STATUS_VALUES.includes(status)) {
-        return "狀態選項無效。";
+        return t("val.statusInvalid");
       }
       return "";
     }
@@ -436,7 +435,7 @@ export function validateField(field, value) {
     case "category": {
       const category = toTrimmed(value);
       if (category && !CATEGORY_VALUES.includes(category)) {
-        return "類別選項無效。";
+        return t("val.categoryInvalid");
       }
       return "";
     }
@@ -444,7 +443,7 @@ export function validateField(field, value) {
     case "format": {
       const format = toTrimmed(value);
       if (format && !FORMAT_VALUES.includes(format)) {
-        return "形式選項無效。";
+        return t("val.formatInvalid");
       }
       return "";
     }
@@ -452,25 +451,25 @@ export function validateField(field, value) {
     case "region": {
       const region = toTrimmed(value);
       if (region && !REGION_VALUES.includes(region)) {
-        return "地區選項無效。";
+        return t("val.regionInvalid");
       }
       return "";
     }
 
     case "readChapters": {
-      const result = parseChapterCount(value, "已看話數");
+      const result = parseChapterCount(value, t("val.readLabel"));
       return result.error || "";
     }
 
     case "totalChapters": {
-      const result = parseChapterCount(value, "總話數");
+      const result = parseChapterCount(value, t("val.totalLabel"));
       return result.error || "";
     }
 
     case "author": {
       const author = toTrimmed(value);
       if (!isWithinMax(author, MAX_LENGTH.author)) {
-        return `作者不可超過 ${MAX_LENGTH.author} 個字元。`;
+        return t("val.authorTooLong", { max: MAX_LENGTH.author });
       }
       return "";
     }
@@ -478,7 +477,7 @@ export function validateField(field, value) {
     case "publisher": {
       const publisher = toTrimmed(value);
       if (!isWithinMax(publisher, MAX_LENGTH.publisher)) {
-        return `出版社不可超過 ${MAX_LENGTH.publisher} 個字元。`;
+        return t("val.publisherTooLong", { max: MAX_LENGTH.publisher });
       }
       return "";
     }
@@ -486,7 +485,7 @@ export function validateField(field, value) {
     case "note": {
       const note = value == null ? "" : String(value).trim();
       if (!isWithinMax(note, MAX_LENGTH.note)) {
-        return `備註不可超過 ${MAX_LENGTH.note} 個字元。`;
+        return t("val.noteTooLong", { max: MAX_LENGTH.note });
       }
       return "";
     }
@@ -510,8 +509,8 @@ export function validateField(field, value) {
  * @returns {{ valid: boolean, message: string }}
  */
 export function checkChaptersConsistency(readChapters, totalChapters) {
-  const readResult = parseChapterCount(readChapters, "已看話數");
-  const totalResult = parseChapterCount(totalChapters, "總話數");
+  const readResult = parseChapterCount(readChapters, t("val.readLabel"));
+  const totalResult = parseChapterCount(totalChapters, t("val.totalLabel"));
 
   if (readResult.error) {
     return { valid: false, message: readResult.error };
@@ -525,7 +524,7 @@ export function checkChaptersConsistency(readChapters, totalChapters) {
     totalResult.value != null &&
     readResult.value > totalResult.value
   ) {
-    return { valid: false, message: "已看話數不可超過總話數。" };
+    return { valid: false, message: t("val.readExceedsTotal") };
   }
 
   return { valid: true, message: "" };

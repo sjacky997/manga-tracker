@@ -26,6 +26,7 @@ import {
 } from "./ui/filtersUI.js";
 import { showToast } from "./ui/toast.js";
 import { confirmDialog } from "./ui/confirmDialog.js";
+import { t } from "./i18n.js";
 
 import { exportToJson } from "./io/exportJson.js";
 import { importFromFile } from "./io/importJson.js";
@@ -59,6 +60,7 @@ export async function init() {
     onReset: handleFilterReset,
   });
 
+
   await loadAll();
   render();
 
@@ -79,7 +81,7 @@ async function loadAll() {
     state.items = Array.isArray(items) ? items : [];
   } catch (err) {
     console.error("[app] 載入資料失敗：", err);
-    showToast("載入資料失敗，請重新整理頁面。", "error");
+    showToast(t("msg.loadFailed"), "error");
     state.items = [];
   } finally {
     state.loading = false;
@@ -112,12 +114,11 @@ function render() {
     emptyEl.hidden = false;
 
     if (hasActiveFilters(state.filters) && state.items.length > 0) {
-      emptyEl.textContent = "沒有符合篩選條件的漫畫。";
+      emptyEl.textContent = t("empty.noMatch");
     } else if (state.items.length === 0) {
-      emptyEl.textContent =
-        "尚無漫畫紀錄，點擊「新增漫畫」開始建立你的清單。";
+      emptyEl.textContent = t("empty.noRecords");
     } else {
-      emptyEl.textContent = "目前沒有可顯示的漫畫。";
+      emptyEl.textContent = t("empty.none");
     }
   } else {
     emptyEl.hidden = true;
@@ -133,6 +134,7 @@ function render() {
     totalCount: state.items.length,
     active: hasActiveFilters(state.filters),
   });
+
 }
 
 /* --------------------------------------------------------------------------
@@ -144,6 +146,7 @@ function bindGlobalEvents() {
   const btnExport = $("#btn-export");
   const btnImport = $("#btn-import");
   const inputImport = $("#input-import");
+  const btnClearAll = $("#btn-clear-all");
 
   if (btnAdd) {
     btnAdd.addEventListener("click", () => handleAdd());
@@ -151,6 +154,10 @@ function bindGlobalEvents() {
 
   if (btnExport) {
     btnExport.addEventListener("click", () => handleExport());
+  }
+
+  if (btnClearAll) {
+    btnClearAll.addEventListener("click", () => handleClearAll());
   }
 
   if (btnImport && inputImport) {
@@ -164,7 +171,7 @@ function bindGlobalEvents() {
       if (file) {
         handleImportFile(file).catch((err) => {
           console.error("[app] 匯入失敗：", err);
-          showToast("匯入失敗，請確認檔案格式。", "error");
+          showToast(t("msg.importFailedShort"), "error");
         });
       }
       inputImport.value = "";
@@ -202,7 +209,7 @@ function handleAdd() {
 function handleEdit(id) {
   const item = state.items.find((i) => i.id === id);
   if (!item) {
-    showToast("找不到該筆紀錄。", "error");
+    showToast(t("msg.notFound"), "error");
     return;
   }
 
@@ -218,7 +225,7 @@ async function handleFormSubmit(data) {
 
   if (!validation.valid) {
     // 驗證錯誤由 form.js 顯示；此處僅提示
-    showToast(validation.errors[0] || "資料驗證失敗。", "error");
+    showToast(validation.errors[0] || t("form.invalid"), "error");
     return false;
   }
 
@@ -231,12 +238,12 @@ async function handleFormSubmit(data) {
 
       await db.putManga(updated);
       replaceLocalItem(updated);
-      showToast("已更新漫畫紀錄。", "success");
+      showToast(t("msg.updated"), "success");
     } else {
       const created = createManga(data);
       await db.addManga(created);
       state.items.push(created);
-      showToast("已新增漫畫紀錄。", "success");
+      showToast(t("msg.added"), "success");
     }
 
     closeForm();
@@ -244,7 +251,7 @@ async function handleFormSubmit(data) {
     return true;
   } catch (err) {
     console.error("[app] 儲存失敗：", err);
-    showToast("儲存失敗，請稍後再試。", "error");
+    showToast(t("msg.saveFailed"), "error");
     return false;
   }
 }
@@ -260,10 +267,10 @@ async function handleDelete(id) {
   }
 
   const ok = await confirmDialog({
-    title: "刪除漫畫紀錄",
-    message: `確定要刪除「${item.title}」嗎？此操作無法復原。`,
-    confirmText: "刪除",
-    cancelText: "取消",
+    title: t("msg.deleteTitle"),
+    message: t("msg.deleteMessage", { title: item.title }),
+    confirmText: t("msg.deleteConfirm"),
+    cancelText: t("common.cancel"),
     danger: true,
   });
 
@@ -275,10 +282,10 @@ async function handleDelete(id) {
     await db.deleteManga(id);
     state.items = state.items.filter((i) => i.id !== id);
     render();
-    showToast("已刪除漫畫紀錄。", "success");
+    showToast(t("msg.deleted"), "success");
   } catch (err) {
     console.error("[app] 刪除失敗：", err);
-    showToast("刪除失敗，請稍後再試。", "error");
+    showToast(t("msg.deleteFailed"), "error");
   }
 }
 
@@ -298,13 +305,10 @@ async function handleToggleFavorite(id) {
     await db.putManga(updated);
     replaceLocalItem(updated);
     render();
-    showToast(
-      updated.favorite ? "已加入收藏。" : "已取消收藏。",
-      "success"
-    );
+    showToast(t(updated.favorite ? "msg.favAdded" : "msg.favRemoved"), "success");
   } catch (err) {
     console.error("[app] 收藏切換失敗：", err);
-    showToast("無法更新收藏狀態，請稍後再試。", "error");
+    showToast(t("msg.favFailed"), "error");
   }
 }
 
@@ -318,7 +322,63 @@ function replaceLocalItem(updated) {
 }
 
 /* --------------------------------------------------------------------------
-   10. 匯出
+   10. 清除全部紀錄
+   -------------------------------------------------------------------------- */
+
+/**
+ * 清除全部漫畫紀錄。
+ * 兩段確認：先提醒匯出備份，再要求最後確認，避免誤觸清空資料。
+ */
+async function handleClearAll() {
+  if (state.loading) {
+    return;
+  }
+
+  const count = state.items.length;
+
+  if (count === 0) {
+    showToast(t("msg.clearEmpty"), "warning");
+    return;
+  }
+
+  // 第一段：提醒先備份
+  const proceed = await confirmDialog({
+    title: t("msg.clearTitle"),
+    message: t("msg.clearMessage", { count }),
+    confirmText: t("msg.clearProceed"),
+    cancelText: t("common.cancel"),
+  });
+
+  if (!proceed) {
+    return;
+  }
+
+  // 第二段：最後確認（破壞性操作）
+  const finalOk = await confirmDialog({
+    title: t("msg.clearFinalTitle"),
+    message: t("msg.clearFinalMessage", { count }),
+    confirmText: t("msg.clearConfirm"),
+    cancelText: t("common.cancel"),
+    danger: true,
+  });
+
+  if (!finalOk) {
+    return;
+  }
+
+  try {
+    await db.clearAllManga();
+    state.items = [];
+    render();
+    showToast(t("msg.cleared", { count }), "success");
+  } catch (err) {
+    console.error("[app] 清除全部紀錄失敗：", err);
+    showToast(t("msg.clearFailed"), "error");
+  }
+}
+
+/* --------------------------------------------------------------------------
+   11. 匯出
    -------------------------------------------------------------------------- */
 
 async function handleExport() {
@@ -326,15 +386,15 @@ async function handleExport() {
     const items = state.items.length > 0 ? state.items : await db.getAllManga();
     await exportToJson(items);
     markBackupDone();
-    showToast("已匯出 JSON 備份。", "success");
+    showToast(t("msg.exported"), "success");
   } catch (err) {
     console.error("[app] 匯出失敗：", err);
-    showToast("匯出失敗，請稍後再試。", "error");
+    showToast(t("msg.exportFailed"), "error");
   }
 }
 
 /* --------------------------------------------------------------------------
-   11. 匯入
+   12. 匯入
    -------------------------------------------------------------------------- */
 
 async function handleImportFile(file) {
@@ -348,7 +408,7 @@ async function handleImportFile(file) {
     const result = await importFromFile(file);
 
     if (!result || !Array.isArray(result.items) || result.items.length === 0) {
-      showToast("檔案中沒有可匯入的紀錄。", "warning");
+      showToast(t("msg.importEmpty"), "warning");
       return;
     }
 
@@ -356,10 +416,10 @@ async function handleImportFile(file) {
 
     // 第一次確認：是否繼續
     const proceed = await confirmDialog({
-      title: "匯入 JSON",
-      message: `檔案包含 ${count} 筆紀錄，要繼續匯入嗎？`,
-      confirmText: "繼續",
-      cancelText: "取消",
+      title: t("msg.importTitle"),
+      message: t("msg.importAsk", { count }),
+      confirmText: t("msg.importProceed"),
+      cancelText: t("common.cancel"),
     });
 
     if (!proceed) {
@@ -368,13 +428,10 @@ async function handleImportFile(file) {
 
     // 第二次確認：覆蓋或合併
     const overwrite = await confirmDialog({
-      title: "匯入方式",
-      message:
-        `共 ${count} 筆紀錄。\n\n` +
-        "按「覆蓋匯入」會清空現有資料後寫入；\n" +
-        "按「合併匯入」會保留現有資料，並以 id 為準更新。",
-      confirmText: "覆蓋匯入",
-      cancelText: "合併匯入",
+      title: t("msg.importModeTitle"),
+      message: t("msg.importModeMessage", { count }),
+      confirmText: t("msg.importOverwrite"),
+      cancelText: t("msg.importMerge"),
       danger: true,
     });
 
@@ -382,17 +439,20 @@ async function handleImportFile(file) {
 
     if (overwrite) {
       await db.replaceAllManga(result.items);
-      summary = `已覆蓋匯入 ${count} 筆紀錄。`;
+      summary = t("msg.importOverwritten", { count });
     } else {
       const merged = await db.mergeManga(result.items);
-      summary = `已合併匯入：新增 ${merged.added} 筆，更新 ${merged.updated} 筆。`;
+      summary = t("msg.importMerged", {
+        added: merged.added,
+        updated: merged.updated,
+      });
     }
 
     await reloadAndRender();
     showToast(summary, "success");
   } catch (err) {
     console.error("[app] 匯入失敗：", err);
-    showToast("匯入失敗，請確認檔案格式是否正確。", "error");
+    showToast(t("msg.importFailed"), "error");
   } finally {
     state.importing = false;
   }

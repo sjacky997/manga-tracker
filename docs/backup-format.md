@@ -39,7 +39,7 @@
 |---|---|---|
 | `schemaVersion` | `number` | 備份格式版本；目前為 `1`。 |
 | `app.name` | `string` | 產生備份的應用名稱。 |
-| `app.lang` | `string` | 應用語言。 |
+| `app.lang` | `string` | 應用語言（固定 `zh-Hant`，僅供記錄）。 |
 | `exportedAt` | `string` | 匯出時間（ISO 8601）。 |
 | `count` | `number` | `items` 筆數。 |
 | `items` | `object[]` | 漫畫紀錄；欄位見 [data-schema.md](data-schema.md)。 |

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-density="compact">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="app-build" content="2026-12-27.13">
   <meta name="theme-color" content="#6b4fbb">
   <meta name="description" content="個人漫畫閱讀紀錄：記錄標題、話數、狀態、類別、類型、形式、地區、作者與出版社，支援五十音排序、收藏與 JSON 備份。">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,100 +25,124 @@
 </head>
 <body>
   <noscript>
-    <p class="noscript-warning">此應用需要啟用 JavaScript 才能使用。</p>
+    <p class="noscript-warning" data-i18n="app.noscript">此應用需要啟用 JavaScript 才能使用。</p>
   </noscript>
 
   <!-- 頁首：標題與主要操作 -->
   <header class="app-header">
-    <h1 class="app-title">漫畫紀錄</h1>
+    <h1 class="app-title" data-i18n="app.title">漫畫紀錄</h1>
+    <span class="app-version" id="app-version" title="HTML 建置版本；主程式載入後會顯示實際執行的 JS 版本">v2026-12-27.13</span>
     <div class="header-actions">
-      <button type="button" id="btn-add" class="btn btn-primary">新增漫畫</button>
-      <button type="button" id="btn-export" class="btn">匯出 JSON</button>
-      <button type="button" id="btn-import" class="btn">匯入 JSON</button>
+      <button type="button" id="btn-add" class="btn btn-primary" data-i18n="btn.add">新增漫畫</button>
+      <button type="button" id="btn-export" class="btn" data-i18n="btn.export">匯出 JSON</button>
+      <button type="button" id="btn-import" class="btn" data-i18n="btn.import">匯入 JSON</button>
       <input type="file" id="input-import" accept="application/json,.json" hidden>
+      <button type="button" id="btn-clear-all" class="btn btn-outline-danger"
+              data-i18n="btn.clearAll" data-i18n-title="btn.clearAllTitle"
+              title="清除全部紀錄（清除前請先匯出備份）">清除全部</button>
     </div>
   </header>
 
   <!-- 篩選區 -->
-  <section class="filters" aria-label="篩選與搜尋">
+  <section class="filters" aria-label="篩選與搜尋" data-i18n-aria-label="filter.aria">
     <div class="filter-row">
       <label class="filter-field filter-field--search">
-        <span>搜尋</span>
-        <input type="search" id="filter-search" placeholder="標題或作者" autocomplete="off">
+        <span data-i18n="filter.search">搜尋</span>
+        <input type="search" id="filter-search" placeholder="標題或作者"
+               data-i18n-placeholder="filter.searchPlaceholder" autocomplete="off">
+      </label>
+
+      <label class="filter-field filter-field--row">
+        <span data-i18n="filter.row">行</span>
+        <select id="filter-row">
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="あ行">あ行</option>
+          <option value="か行">か行</option>
+          <option value="さ行">さ行</option>
+          <option value="た行">た行</option>
+          <option value="な行">な行</option>
+          <option value="は行">は行</option>
+          <option value="ま行">ま行</option>
+          <option value="や行">や行</option>
+          <option value="ら行">ら行</option>
+          <option value="わ行">わ行</option>
+          <option value="ん">ん</option>
+          <option value="其他" data-i18n="row.other">其他</option>
+        </select>
       </label>
 
       <label class="filter-field">
-        <span>狀態</span>
+        <span data-i18n="filter.status">狀態</span>
         <select id="filter-status">
-          <option value="">全部</option>
-          <option value="未看">未看</option>
-          <option value="沒完">沒完</option>
-          <option value="看完">看完</option>
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="未看" data-enum="status" data-value="未看">未看</option>
+          <option value="沒完" data-enum="status" data-value="沒完">沒完</option>
+          <option value="看完" data-enum="status" data-value="看完">看完</option>
         </select>
       </label>
 
       <label class="filter-field">
-        <span>類別</span>
+        <span data-i18n="filter.category">類別</span>
         <select id="filter-category">
-          <option value="">全部</option>
-          <option value="少年漫畫">少年漫畫</option>
-          <option value="少女漫畫">少女漫畫</option>
-          <option value="青年漫畫">青年漫畫</option>
-          <option value="女性漫畫">女性漫畫</option>
-          <option value="TL">TL</option>
-          <option value="BL">BL</option>
-          <option value="成人向漫畫">成人向漫畫</option>
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="少年漫畫" data-enum="category" data-value="少年漫畫">少年漫畫</option>
+          <option value="少女漫畫" data-enum="category" data-value="少女漫畫">少女漫畫</option>
+          <option value="青年漫畫" data-enum="category" data-value="青年漫畫">青年漫畫</option>
+          <option value="女性漫畫" data-enum="category" data-value="女性漫畫">女性漫畫</option>
+          <option value="TL" data-enum="category" data-value="TL">TL</option>
+          <option value="BL" data-enum="category" data-value="BL">BL</option>
+          <option value="成人向漫畫" data-enum="category" data-value="成人向漫畫">成人向漫畫</option>
         </select>
       </label>
 
       <label class="filter-field">
-        <span>類型</span>
+        <span data-i18n="filter.genre">類型</span>
         <select id="filter-genre">
-          <option value="">全部</option>
-          <option value="戀愛">戀愛</option>
-          <option value="科幻·奇幻">科幻·奇幻</option>
-          <option value="動作·冒險">動作·冒險</option>
-          <option value="運動">運動</option>
-          <option value="懸疑推理">懸疑推理</option>
-          <option value="搞笑喜劇">搞笑喜劇</option>
-          <option value="劇情·人性">劇情·人性</option>
-          <option value="恐怖">恐怖</option>
-          <option value="美食">美食</option>
-          <option value="歷史">歷史</option>
-          <option value="職場">職場</option>
-          <option value="不良·黑道">不良·黑道</option>
-          <option value="賭博">賭博</option>
-          <option value="醫療">醫療</option>
-          <option value="夜生活">夜生活</option>
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="戀愛" data-enum="genre" data-value="戀愛">戀愛</option>
+          <option value="科幻·奇幻" data-enum="genre" data-value="科幻·奇幻">科幻·奇幻</option>
+          <option value="動作·冒險" data-enum="genre" data-value="動作·冒險">動作·冒險</option>
+          <option value="運動" data-enum="genre" data-value="運動">運動</option>
+          <option value="懸疑推理" data-enum="genre" data-value="懸疑推理">懸疑推理</option>
+          <option value="搞笑喜劇" data-enum="genre" data-value="搞笑喜劇">搞笑喜劇</option>
+          <option value="劇情·人性" data-enum="genre" data-value="劇情·人性">劇情·人性</option>
+          <option value="恐怖" data-enum="genre" data-value="恐怖">恐怖</option>
+          <option value="美食" data-enum="genre" data-value="美食">美食</option>
+          <option value="歷史" data-enum="genre" data-value="歷史">歷史</option>
+          <option value="職場" data-enum="genre" data-value="職場">職場</option>
+          <option value="不良·黑道" data-enum="genre" data-value="不良·黑道">不良·黑道</option>
+          <option value="賭博" data-enum="genre" data-value="賭博">賭博</option>
+          <option value="醫療" data-enum="genre" data-value="醫療">醫療</option>
+          <option value="夜生活" data-enum="genre" data-value="夜生活">夜生活</option>
         </select>
       </label>
 
       <label class="filter-field">
-        <span>形式</span>
+        <span data-i18n="filter.format">形式</span>
         <select id="filter-format">
-          <option value="">全部</option>
-          <option value="黑白">黑白</option>
-          <option value="彩漫">彩漫</option>
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="黑白" data-enum="format" data-value="黑白">黑白</option>
+          <option value="彩漫" data-enum="format" data-value="彩漫">彩漫</option>
         </select>
       </label>
 
       <label class="filter-field">
-        <span>地區</span>
+        <span data-i18n="filter.region">地區</span>
         <select id="filter-region">
-          <option value="">全部</option>
-          <option value="日本">日本</option>
-          <option value="中國">中國</option>
-          <option value="韓國">韓國</option>
-          <option value="美國">美國</option>
+          <option value="" data-i18n="filter.all">全部</option>
+          <option value="日本" data-enum="region" data-value="日本">日本</option>
+          <option value="中國" data-enum="region" data-value="中國">中國</option>
+          <option value="韓國" data-enum="region" data-value="韓國">韓國</option>
+          <option value="美國" data-enum="region" data-value="美國">美國</option>
         </select>
       </label>
 
       <label class="filter-field filter-field--checkbox">
         <input type="checkbox" id="filter-favorite">
-        <span>只看收藏</span>
+        <span data-i18n="filter.favorite">只看收藏</span>
       </label>
 
-      <button type="button" id="btn-reset-filters" class="btn btn-ghost">重設篩選</button>
+      <button type="button" id="btn-reset-filters" class="btn btn-ghost" data-i18n="filter.reset">重設篩選</button>
     </div>
 
     <p class="filter-summary" id="filter-summary" hidden></p>
@@ -125,6 +150,12 @@
 
   <!-- 主內容：五十音分組列表 -->
   <main class="app-main">
+    <!-- 啟動失敗時的保底提示（純 HTML + 內嵌腳本，JS 模組掛掉也能顯示） -->
+    <div class="app-fatal" id="app-fatal" role="alert" hidden>
+      <strong>介面沒有正常啟動。</strong>
+      <span data-fatal-detail>請按 Cmd+Shift+R 強制重新載入；若仍空白，開 DevTools 的 Console／Network 看哪個檔案載入失敗。</span>
+    </div>
+
     <div id="manga-list" class="manga-list" aria-live="polite"></div>
     <p id="empty-state" class="empty-state" hidden>
       尚無漫畫紀錄，點擊「新增漫畫」開始建立你的清單。
@@ -136,127 +167,131 @@
     <form id="manga-form" class="manga-form" novalidate>
       <header class="dialog-header">
         <h2 id="form-title">新增漫畫</h2>
-        <button type="button" id="btn-form-close" class="btn-icon" aria-label="關閉表單">×</button>
+        <button type="button" id="btn-form-close" class="btn-icon"
+                data-i18n-aria-label="form.close" aria-label="關閉表單">×</button>
       </header>
 
       <div class="dialog-body">
         <input type="hidden" id="field-id" name="id">
 
         <label class="form-field">
-          <span>標題 <em class="required">*</em></span>
-          <input type="text" id="field-title" name="title" required autocomplete="off" placeholder="例如：我的英雄學院">
+          <span><span data-i18n="form.title">標題</span> <em class="required">*</em></span>
+          <input type="text" id="field-title" name="title" required autocomplete="off"
+                 placeholder="例如：我的英雄學院" data-i18n-placeholder="form.titlePlaceholder">
         </label>
 
         <label class="form-field">
-          <span>假名排序鍵（平假名）</span>
-          <input type="text" id="field-kana" name="kana" autocomplete="off" placeholder="例如：ぼくのヒーローアカデミア">
-          <small class="form-hint">用於五十音分組排序；請填平假名。留空會歸入「其他」。</small>
+          <span data-i18n="form.kana">假名排序鍵（平假名）</span>
+          <input type="text" id="field-kana" name="kana" autocomplete="off"
+                 placeholder="例如：ぼくのヒーローアカデミア" data-i18n-placeholder="form.kanaPlaceholder">
+          <small class="form-hint" data-i18n="form.kanaHint">用於五十音分組排序；請填平假名。留空會歸入「其他」。</small>
         </label>
 
         <div class="form-row">
           <label class="form-field">
-            <span>已看話數</span>
+            <span data-i18n="form.readChapters">已看話數</span>
             <input type="number" id="field-read" name="readChapters" min="0" step="1" inputmode="numeric">
           </label>
           <label class="form-field">
-            <span>總話數</span>
+            <span data-i18n="form.totalChapters">總話數</span>
             <input type="number" id="field-total" name="totalChapters" min="0" step="1" inputmode="numeric">
           </label>
         </div>
 
         <div class="form-row">
           <label class="form-field">
-            <span>狀態</span>
+            <span data-i18n="form.status">狀態</span>
             <select id="field-status" name="status">
-              <option value="未看">未看</option>
-              <option value="沒完">沒完</option>
-              <option value="看完">看完</option>
+              <option value="未看" data-enum="status" data-value="未看">未看</option>
+              <option value="沒完" data-enum="status" data-value="沒完">沒完</option>
+              <option value="看完" data-enum="status" data-value="看完">看完</option>
             </select>
           </label>
           <label class="form-field">
-            <span>類別</span>
+            <span data-i18n="form.category">類別</span>
             <select id="field-category" name="category">
-              <option value="">未分類</option>
-              <option value="少年漫畫">少年漫畫</option>
-              <option value="少女漫畫">少女漫畫</option>
-              <option value="青年漫畫">青年漫畫</option>
-              <option value="女性漫畫">女性漫畫</option>
-              <option value="TL">TL</option>
-              <option value="BL">BL</option>
-              <option value="成人向漫畫">成人向漫畫</option>
+              <option value="" data-i18n="form.categoryNone">未分類</option>
+              <option value="少年漫畫" data-enum="category" data-value="少年漫畫">少年漫畫</option>
+              <option value="少女漫畫" data-enum="category" data-value="少女漫畫">少女漫畫</option>
+              <option value="青年漫畫" data-enum="category" data-value="青年漫畫">青年漫畫</option>
+              <option value="女性漫畫" data-enum="category" data-value="女性漫畫">女性漫畫</option>
+              <option value="TL" data-enum="category" data-value="TL">TL</option>
+              <option value="BL" data-enum="category" data-value="BL">BL</option>
+              <option value="成人向漫畫" data-enum="category" data-value="成人向漫畫">成人向漫畫</option>
             </select>
           </label>
         </div>
 
         <fieldset class="form-field form-genres">
-          <legend>類型（可多選）</legend>
+          <legend data-i18n="form.genres">類型（可多選）</legend>
           <div class="genre-grid">
-            <label><input type="checkbox" name="genres" value="戀愛"> 戀愛</label>
-            <label><input type="checkbox" name="genres" value="科幻·奇幻"> 科幻·奇幻</label>
-            <label><input type="checkbox" name="genres" value="動作·冒險"> 動作·冒險</label>
-            <label><input type="checkbox" name="genres" value="運動"> 運動</label>
-            <label><input type="checkbox" name="genres" value="懸疑推理"> 懸疑推理</label>
-            <label><input type="checkbox" name="genres" value="搞笑喜劇"> 搞笑喜劇</label>
-            <label><input type="checkbox" name="genres" value="劇情·人性"> 劇情·人性</label>
-            <label><input type="checkbox" name="genres" value="恐怖"> 恐怖</label>
-            <label><input type="checkbox" name="genres" value="美食"> 美食</label>
-            <label><input type="checkbox" name="genres" value="歷史"> 歷史</label>
-            <label><input type="checkbox" name="genres" value="職場"> 職場</label>
-            <label><input type="checkbox" name="genres" value="不良·黑道"> 不良·黑道</label>
-            <label><input type="checkbox" name="genres" value="賭博"> 賭博</label>
-            <label><input type="checkbox" name="genres" value="醫療"> 醫療</label>
-            <label><input type="checkbox" name="genres" value="夜生活"> 夜生活</label>
+            <label><input type="checkbox" name="genres" value="戀愛"><span data-enum="genre" data-value="戀愛">戀愛</span></label>
+            <label><input type="checkbox" name="genres" value="科幻·奇幻"><span data-enum="genre" data-value="科幻·奇幻">科幻·奇幻</span></label>
+            <label><input type="checkbox" name="genres" value="動作·冒險"><span data-enum="genre" data-value="動作·冒險">動作·冒險</span></label>
+            <label><input type="checkbox" name="genres" value="運動"><span data-enum="genre" data-value="運動">運動</span></label>
+            <label><input type="checkbox" name="genres" value="懸疑推理"><span data-enum="genre" data-value="懸疑推理">懸疑推理</span></label>
+            <label><input type="checkbox" name="genres" value="搞笑喜劇"><span data-enum="genre" data-value="搞笑喜劇">搞笑喜劇</span></label>
+            <label><input type="checkbox" name="genres" value="劇情·人性"><span data-enum="genre" data-value="劇情·人性">劇情·人性</span></label>
+            <label><input type="checkbox" name="genres" value="恐怖"><span data-enum="genre" data-value="恐怖">恐怖</span></label>
+            <label><input type="checkbox" name="genres" value="美食"><span data-enum="genre" data-value="美食">美食</span></label>
+            <label><input type="checkbox" name="genres" value="歷史"><span data-enum="genre" data-value="歷史">歷史</span></label>
+            <label><input type="checkbox" name="genres" value="職場"><span data-enum="genre" data-value="職場">職場</span></label>
+            <label><input type="checkbox" name="genres" value="不良·黑道"><span data-enum="genre" data-value="不良·黑道">不良·黑道</span></label>
+            <label><input type="checkbox" name="genres" value="賭博"><span data-enum="genre" data-value="賭博">賭博</span></label>
+            <label><input type="checkbox" name="genres" value="醫療"><span data-enum="genre" data-value="醫療">醫療</span></label>
+            <label><input type="checkbox" name="genres" value="夜生活"><span data-enum="genre" data-value="夜生活">夜生活</span></label>
           </div>
         </fieldset>
 
         <div class="form-row">
           <label class="form-field">
-            <span>形式</span>
+            <span data-i18n="form.format">形式</span>
             <select id="field-format" name="format">
-              <option value="">未指定</option>
-              <option value="黑白">黑白</option>
-              <option value="彩漫">彩漫</option>
+              <option value="" data-i18n="form.formatNone">未指定</option>
+              <option value="黑白" data-enum="format" data-value="黑白">黑白</option>
+              <option value="彩漫" data-enum="format" data-value="彩漫">彩漫</option>
             </select>
           </label>
           <label class="form-field">
-            <span>地區</span>
+            <span data-i18n="form.region">地區</span>
             <select id="field-region" name="region">
-              <option value="">未指定</option>
-              <option value="日本">日本</option>
-              <option value="中國">中國</option>
-              <option value="韓國">韓國</option>
-              <option value="美國">美國</option>
+              <option value="" data-i18n="form.regionNone">未指定</option>
+              <option value="日本" data-enum="region" data-value="日本">日本</option>
+              <option value="中國" data-enum="region" data-value="中國">中國</option>
+              <option value="韓國" data-enum="region" data-value="韓國">韓國</option>
+              <option value="美國" data-enum="region" data-value="美國">美國</option>
             </select>
           </label>
         </div>
 
         <div class="form-row">
           <label class="form-field">
-            <span>作者</span>
+            <span data-i18n="form.author">作者</span>
             <input type="text" id="field-author" name="author" autocomplete="off">
           </label>
           <label class="form-field">
-            <span>出版社</span>
+            <span data-i18n="form.publisher">出版社</span>
             <input type="text" id="field-publisher" name="publisher" autocomplete="off">
           </label>
         </div>
 
         <label class="form-field form-favorite">
           <input type="checkbox" id="field-favorite" name="favorite">
-          <span>加入收藏（星形標籤）</span>
+          <span data-i18n="form.favorite">加入收藏（星形標籤）</span>
         </label>
 
         <label class="form-field">
-          <span>備註</span>
-          <textarea id="field-note" name="note" rows="3" placeholder="選填"></textarea>
+          <span data-i18n="form.note">備註</span>
+          <textarea id="field-note" name="note" rows="3" placeholder="選填"
+                    data-i18n-placeholder="form.notePlaceholder"></textarea>
         </label>
 
         <p class="form-error" id="form-error" role="alert" hidden></p>
       </div>
 
       <footer class="dialog-footer">
-        <button type="button" id="btn-form-cancel" class="btn">取消</button>
-        <button type="submit" id="btn-form-submit" class="btn btn-primary">儲存</button>
+        <button type="button" id="btn-form-cancel" class="btn" data-i18n="form.cancel">取消</button>
+        <button type="submit" id="btn-form-submit" class="btn btn-primary" data-i18n="form.submit">儲存</button>
       </footer>
     </form>
   </dialog>
@@ -274,7 +309,159 @@
   <!-- Toast 容器 -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- 主程式入口（ES Module） -->
-  <script type="module" src="js/main.js"></script>
+  <script>
+    /* 啟動看門狗 + 入口載入：
+       1. 靜態 HTML 就能顯示錯誤橫幅（模組掛掉也看得到）
+       2. 用動態 import 啟動主程式，模組解析／執行錯誤能被攔下來並顯示原因
+       3. 啟動失敗時再探測關鍵檔案，列出 404 的檔名
+       （本機 localhost 不註冊 SW，見 js/pwa.js） */
+    (function () {
+      var box = document.getElementById("app-fatal");
+      var detail = box ? box.querySelector("[data-fatal-detail]") : null;
+      var shown = false;
+
+      function show(msg) {
+        if (!box || shown) return; /* 第一則訊息最精準，後面的逾時訊息不覆蓋 */
+        shown = true;
+        box.hidden = false;
+        if (detail && msg) detail.textContent = msg;
+      }
+
+      window.__mangaBootOk = false;
+
+      var FILES = [
+        "js/main.js",
+        "js/app.js",
+        "js/i18n.js",
+        "js/constants.js",
+        "js/ui/renderList.js",
+        "js/ui/form.js",
+        "css/components.css"
+      ];
+
+      function probe() {
+        return Promise.all(
+          FILES.map(function (file) {
+            return fetch(file, { cache: "no-store" })
+              .then(function (res) { return res.ok ? null : file; })
+              .catch(function () { return file; });
+          })
+        ).then(function (list) {
+          return list.filter(Boolean);
+        });
+      }
+
+      function reportBootFailure(reason) {
+        window.__mangaBootOk = true; /* 已處理，避免逾時訊息覆蓋 */
+        probe().then(function (bad) {
+          var head = bad.length
+            ? "這些檔案載入失敗（404）：" + bad.join("、") + "。請確認整包已解壓縮並覆蓋到 repo 根目錄。"
+            : reason;
+          show(head);
+        });
+      }
+
+      window.addEventListener(
+        "error",
+        function (event) {
+          var el = event.target;
+          if (el && el.tagName === "SCRIPT") {
+            reportBootFailure("找不到或無法執行腳本：" + (el.src || "inline"));
+          } else if (event.message) {
+            reportBootFailure("JavaScript 錯誤：" + event.message);
+          }
+        },
+        true
+      );
+
+      window.addEventListener("unhandledrejection", function () {
+        if (!window.__mangaBootOk) {
+          reportBootFailure("啟動時發生未處理的錯誤，詳情請看 Console。");
+        }
+      });
+
+      setTimeout(function () {
+        if (window.__mangaBootOk) return;
+        reportBootFailure(
+          "介面 1.8 秒內沒有完成啟動：檔案都在，但模組執行時出錯。請開 Console 看第一行紅色錯誤。"
+        );
+      }, 1800);
+
+      /* 本機環境：先註銷舊 SW、清掉本應用快取，再載入模組，
+         避免「新的 HTML 配到舊的 js」造成按鈕沒反應或篩選失效。 */
+      function isLocalHost() {
+        var host = String(location.hostname || "").toLowerCase();
+        return (
+          host === "localhost" ||
+          host === "127.0.0.1" ||
+          host === "0.0.0.0" ||
+          host === "[::1]" ||
+          host === "::1" ||
+          /\.localhost$/.test(host)
+        );
+      }
+
+      function purgeLocalCaches() {
+        var tasks = [];
+
+        try {
+          if ("serviceWorker" in navigator) {
+            tasks.push(
+              navigator.serviceWorker
+                .getRegistrations()
+                .then(function (regs) {
+                  return Promise.all(
+                    regs.map(function (reg) { return reg.unregister(); })
+                  );
+                })
+                .catch(function () {})
+            );
+          }
+        } catch (err) {
+          /* 忽略 */
+        }
+
+        try {
+          if (window.caches) {
+            tasks.push(
+              caches
+                .keys()
+                .then(function (keys) {
+                  return Promise.all(
+                    keys
+                      .filter(function (key) {
+                        return key.indexOf("manga-tracker") === 0;
+                      })
+                      .map(function (key) { return caches.delete(key); })
+                  );
+                })
+                .catch(function () {})
+            );
+          }
+        } catch (err) {
+          /* 忽略 */
+        }
+
+        return Promise.all(tasks);
+      }
+
+      function startApp() {
+        import("./js/main.js").catch(function (err) {
+          var msg = (err && (err.message || String(err))) || "未知錯誤";
+          reportBootFailure(
+            "模組載入或執行失敗：" +
+              msg +
+              "（若提到 export 對不上，代表頁面與 js 檔版本不一致：整包覆蓋後強制重新載入一次）"
+          );
+        });
+      }
+
+      if (isLocalHost()) {
+        purgeLocalCaches().then(startApp, startApp);
+      } else {
+        startApp();
+      }
+    })();
+  </script>
 </body>
 </html>

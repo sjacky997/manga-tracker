@@ -15,7 +15,7 @@ html {
 
 /* 確保長標題、作者名不會撐破卡片 */
 .manga-card__title,
-.manga-card__detail dd,
+.manga-card__fact-value,
 .manga-card__note {
   word-break: break-word;
   overflow-wrap: anywhere;
@@ -38,9 +38,14 @@ html {
     font-size: 1.5rem;
   }
 
-  .manga-card__actions .btn {
-    min-height: 40px;
-    padding: 0 var(--space-3, 12px);
+  .card-tool {
+    width: 34px;
+    height: 34px;
+  }
+
+  [data-density="compact"] .card-tool {
+    width: 32px;
+    height: 32px;
   }
 
   .genre-grid label,
@@ -104,11 +109,13 @@ html {
   }
 
   .manga-card {
-    padding: var(--space-3, 12px);
+    --card-pad-block: 11px;
+    --card-pad-inline: 11px;
   }
 
-  .manga-card__details {
-    grid-template-columns: 1fr;
+  [data-density="compact"] .manga-card {
+    --card-pad-block: 8px;
+    --card-pad-inline: 10px;
   }
 
   .form-row {
@@ -182,14 +189,6 @@ html {
     align-items: center;
   }
 
-  .manga-card__details {
-    grid-template-columns: 1fr;
-  }
-
-  .manga-card__actions {
-    justify-content: flex-end;
-  }
-
   /* 對話框改為底部彈出式外觀 */
   .dialog {
     width: 100%;
@@ -247,10 +246,6 @@ html {
     flex: 0 0 auto;
   }
 
-  .manga-card__details {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .form-row {
     grid-template-columns: 1fr 1fr;
   }
@@ -274,15 +269,13 @@ html {
   }
 
   .manga-card {
-    padding: var(--space-5, 24px);
+    --card-pad-block: 16px;
+    --card-pad-inline: 20px;
   }
 
-  .manga-card__details {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .manga-card__actions {
-    gap: var(--space-3, 12px);
+  [data-density="compact"] .manga-card {
+    --card-pad-block: 10px;
+    --card-pad-inline: 14px;
   }
 
   .genre-grid {
@@ -322,26 +315,6 @@ html {
     padding: var(--space-4, 16px) var(--space-5, 24px);
   }
 
-  .manga-card__details {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  /* 桌面可選：分組內卡片改兩欄，若 renderList.js 尚未提供 grid 容器，
-     此規則僅作用在 .manga-card 本身，不會自動形成兩欄。
-     若要啟用，請在 renderList.js 將分組內容包在 .group-cards 容器，
-     並取消下方註解。 */
-  /*
-  .group-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-4, 16px);
-  }
-
-  .group-cards .manga-card {
-    margin-bottom: 0;
-  }
-  */
-
   .dialog {
     width: min(600px, calc(100vw - 64px));
   }
@@ -361,8 +334,8 @@ html {
     max-width: 1200px;
   }
 
-  .manga-card__details {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  [data-density="compact"] .group-cards {
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
   }
 }
 
@@ -422,7 +395,7 @@ html {
 @media print {
   .app-header,
   .filters,
-  .manga-card__actions,
+  .manga-card__tools,
   .star-btn,
   .toast-container,
   .dialog {

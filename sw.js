@@ -11,7 +11,7 @@
    -------------------------------------------------------------------------- */
 
 const CACHE_PREFIX = "manga-tracker";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v13";
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 /** 應用註冊範圍，例如 https://example.com/ 或 https://example.com/repo/ */
@@ -42,6 +42,7 @@ const PRECACHE_PATHS = [
   "js/main.js",
   "js/app.js",
   "js/constants.js",
+  "js/i18n.js",
   "js/db.js",
   "js/models.js",
   "js/validation.js",
@@ -75,6 +76,55 @@ const PRECACHE_URLS = PRECACHE_PATHS.map(
  * 若想自動更新，改為 true。
  */
 const AUTO_SKIP_WAITING = false;
+
+/* --------------------------------------------------------------------------
+   2. 本機自我拆除：localhost 不需要也不該有 SW
+   舊版註冊的 SW 會由瀏覽器自動更新到這份檔案，安裝後立即清快取並註銷自己，
+   之後頁面一律走網路，避免「HTML 是新的、js 還是舊的」這種版本混搭。
+   -------------------------------------------------------------------------- */
+
+const LOCAL_HOST_RE = /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i;
+
+function isLocalHost(hostname) {
+  const host = String(hostname || "").toLowerCase();
+  return LOCAL_HOST_RE.test(host) || host.endsWith(".localhost");
+}
+
+const IS_LOCAL_HOST = isLocalHost(self.location.hostname);
+
+if (IS_LOCAL_HOST) {
+  self.addEventListener("install", (event) => {
+    event.waitUntil(self.skipWaiting());
+  });
+
+  self.addEventListener("activate", (event) => {
+    event.waitUntil(
+      (async () => {
+        try {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((key) => caches.delete(key)));
+        } catch (err) {
+          // 清快取失敗不影響註銷
+        }
+
+        try {
+          await self.registration.unregister();
+        } catch (err) {
+          // 已註銷或環境不支援時忽略
+        }
+
+        try {
+          const clientList = await self.clients.matchAll({ type: "window" });
+          clientList.forEach((client) => {
+            client.navigate(client.url).catch(() => {});
+          });
+        } catch (err) {
+          // 沒有可重整的頁面時忽略
+        }
+      })()
+    );
+  });
+}
 
 /* --------------------------------------------------------------------------
    2. 安裝：預先快取

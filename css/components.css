@@ -77,6 +77,19 @@
   filter: brightness(1.06);
 }
 
+/* 次要的破壞性操作：平時為外框，滑鼠移入才轉為實心紅 */
+.btn-outline-danger {
+  background: transparent;
+  border-color: var(--color-danger, #d64545);
+  color: var(--color-danger, #d64545);
+}
+
+.btn-outline-danger:hover:not(:disabled) {
+  background: var(--color-danger, #d64545);
+  border-color: var(--color-danger, #d64545);
+  color: var(--color-danger-contrast, #ffffff);
+}
+
 .btn-ghost {
   background: transparent;
   border-color: transparent;
@@ -153,20 +166,33 @@
 
 /* --------------------------------------------------------------------------
    3. 漫畫卡片
+   列表固定使用緊湊版面（<html data-density="compact">）：
+     --card-* 變數壓低卡片高度，一屏可看十張以上，寬螢幕自動多欄
+     （大尺寸數值保留在 .manga-card 上，作為 data-density 缺失時的後備）
    -------------------------------------------------------------------------- */
 .manga-card {
+  --card-pad-block: 14px;
+  --card-pad-inline: 16px;
+  --card-gap: 10px;
+
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3, 12px);
-  padding: var(--space-4, 16px);
-  margin-bottom: var(--space-3, 12px);
+  gap: var(--card-gap);
+  padding: var(--card-pad-block) var(--card-pad-inline);
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-border, #e4dff0);
   border-radius: var(--radius-lg, 14px);
   box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.06));
   transition: border-color var(--transition-fast, 0.15s) ease,
     box-shadow var(--transition-fast, 0.15s) ease;
+}
+
+[data-density="compact"] .manga-card {
+  --card-pad-block: 9px;
+  --card-pad-inline: 12px;
+  --card-gap: 5px;
+  border-radius: var(--radius-md, 10px);
 }
 
 .manga-card:hover {
@@ -178,6 +204,7 @@
   border-left: 4px solid var(--color-star-active, #f2b01e);
 }
 
+/* 標題列：左標題／假名，右工具 */
 .manga-card__header {
   display: flex;
   align-items: flex-start;
@@ -185,66 +212,164 @@
   gap: var(--space-3, 12px);
 }
 
+[data-density="compact"] .manga-card__header {
+  gap: var(--space-2, 6px);
+}
+
+.manga-card__heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .manga-card__title {
   margin: 0;
   font-size: var(--font-size-md, 1rem);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+[data-density="compact"] .manga-card__title {
+  font-size: var(--font-size-sm, 0.9375rem);
+  line-height: 1.3;
 }
 
 .manga-card__kana {
   display: block;
-  margin-top: 2px;
+  margin-top: 1px;
   font-size: var(--font-size-xs, 0.75rem);
   font-weight: 400;
   color: var(--color-text-muted, #6b6580);
 }
 
+[data-density="compact"] .manga-card__kana {
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  opacity: 0.85;
+}
+
+/* 右上角工具列（收藏／編輯／刪除） */
+.manga-card__tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: -4px -4px 0 0;
+}
+
+.card-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--color-text-muted, #6b6580);
+  cursor: pointer;
+  transition: background var(--transition-fast, 0.15s) ease,
+    color var(--transition-fast, 0.15s) ease;
+}
+
+.card-tool svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.card-tool:hover {
+  background: var(--color-surface-2, #f2eefb);
+  color: var(--color-text, #1f1b2e);
+}
+
+.card-tool--danger:hover {
+  background: color-mix(in srgb, var(--color-danger, #d64545) 14%, transparent);
+  color: var(--color-danger, #d64545);
+}
+
+.card-tool:focus-visible {
+  outline: 2px solid var(--color-primary, #6b4fbb);
+  outline-offset: 1px;
+}
+
+[data-density="compact"] .card-tool {
+  width: 27px;
+  height: 27px;
+}
+
+/* 徽章列 */
 .manga-card__meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2, 6px);
 }
 
-.manga-card__details {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: var(--space-2, 6px) var(--space-4, 16px);
-  margin: 0;
-  font-size: var(--font-size-sm, 0.875rem);
+[data-density="compact"] .manga-card__meta {
+  gap: 4px;
 }
 
-.manga-card__detail {
+/* 作者／出版社：單行並排，過長省略 */
+.manga-card__facts {
   display: flex;
-  gap: var(--space-2, 6px);
+  flex-wrap: wrap;
+  gap: 2px var(--space-4, 16px);
+  font-size: var(--font-size-sm, 0.875rem);
   min-width: 0;
 }
 
-.manga-card__detail dt {
+.manga-card__fact {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.manga-card__fact-label {
   flex: 0 0 auto;
   color: var(--color-text-muted, #6b6580);
+  opacity: 0.8;
 }
 
-.manga-card__detail dd {
-  margin: 0;
-  overflow-wrap: anywhere;
+.manga-card__fact-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.manga-card__chapters {
+[data-density="compact"] .manga-card__facts {
+  font-size: var(--font-size-xs, 0.75rem);
+  gap: 0 var(--space-3, 12px);
+}
+
+/* 進度：左文字、右細條 */
+.manga-card__progress-row {
   display: flex;
   align-items: center;
   gap: var(--space-2, 6px);
-  font-size: var(--font-size-sm, 0.875rem);
+}
+
+.manga-card__chapters {
+  flex: 0 0 auto;
+  font-size: var(--font-size-xs, 0.75rem);
   color: var(--color-text-muted, #6b6580);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .manga-card__progress {
-  flex: 1;
+  flex: 1 1 auto;
   height: 6px;
   border-radius: var(--radius-pill, 999px);
   background: var(--color-surface-2, #f2eefb);
   overflow: hidden;
+}
+
+[data-density="compact"] .manga-card__progress {
+  height: 4px;
 }
 
 .manga-card__progress-bar {
@@ -254,6 +379,7 @@
   transition: width var(--transition-base, 0.25s) ease;
 }
 
+/* 備註 */
 .manga-card__note {
   margin: 0;
   padding: var(--space-2, 6px) var(--space-3, 12px);
@@ -265,18 +391,16 @@
   overflow-wrap: anywhere;
 }
 
-.manga-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2, 6px);
-  padding-top: var(--space-2, 6px);
-  border-top: 1px solid var(--color-border, #e4dff0);
-}
-
-.manga-card__actions .btn {
-  min-height: 34px;
-  padding: 0 var(--space-3, 12px);
+[data-density="compact"] .manga-card__note {
+  padding: 1px var(--space-2, 6px);
   font-size: var(--font-size-xs, 0.75rem);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  white-space: normal;
 }
 
 /* --------------------------------------------------------------------------
@@ -326,6 +450,13 @@
 
 .star-btn[aria-pressed="true"]::before {
   content: "★";
+}
+
+/* 緊湊密度：星形按鈕縮小，與其他工具圖示同高 */
+[data-density="compact"] .star-btn {
+  width: 27px;
+  height: 27px;
+  font-size: 1.05rem;
 }
 
 /* --------------------------------------------------------------------------
@@ -617,6 +748,7 @@
   margin: 0 0 var(--space-4, 16px);
   color: var(--color-text-muted, #6b6580);
   font-size: var(--font-size-sm, 0.875rem);
+  white-space: pre-line;
 }
 
 .dialog-confirm .dialog-footer {
@@ -743,4 +875,31 @@
     transition: none;
     animation: none;
   }
+}
+
+/* --------------------------------------------------------------------------
+   啟動失敗保底橫幅（內嵌腳本控制，不依賴任何模組）
+   -------------------------------------------------------------------------- */
+
+.app-fatal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2, 8px);
+  align-items: baseline;
+  margin-bottom: var(--space-4, 16px);
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  border: 1px solid var(--color-danger, #d64545);
+  border-radius: var(--radius-md, 10px);
+  background: var(--color-danger-soft, rgba(214, 69, 69, 0.12));
+  color: var(--color-text, inherit);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.app-fatal[hidden] {
+  display: none;
+}
+
+.app-fatal strong {
+  color: var(--color-danger, #d64545);
 }

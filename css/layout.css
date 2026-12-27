@@ -77,6 +77,21 @@ body {
   white-space: nowrap;
 }
 
+/* 版本標記：HTML 靜態值為 HTML 建置版本，主程式啟動後改成實際執行的 JS 版本 */
+.app-version {
+  align-self: center;
+  margin-left: -8px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, rgba(255, 255, 255, 0.16));
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--color-text-muted, inherit);
+  opacity: 0.75;
+  white-space: nowrap;
+  user-select: text;
+}
+
 .header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -229,9 +244,40 @@ body {
   color: var(--color-text-muted, #6b6580);
 }
 
-/* 卡片在列表中的排列：寬螢幕可兩欄，窄螢幕單欄 */
-.group-section .manga-card {
-  margin-bottom: var(--space-3, 12px);
+/* 卡片容器：預設單欄，緊湊密度且夠寬時自動多欄 */
+.group-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3, 12px);
+}
+
+[data-density="compact"] .group-cards {
+  gap: var(--space-2, 8px);
+}
+
+/* 緊湊密度：篩選區留白縮小，把高度讓給列表 */
+[data-density="compact"] .filters {
+  padding-top: var(--space-2, 6px);
+  padding-bottom: var(--space-2, 6px);
+}
+
+[data-density="compact"] .filter-row {
+  padding: var(--space-3, 12px) var(--space-4, 16px);
+  gap: var(--space-2, 8px);
+}
+
+/* 緊湊密度下分組之間不必留太多空白 */
+[data-density="compact"] .group-section {
+  margin-bottom: var(--space-5, 20px);
+}
+
+[data-density="compact"] .group-header {
+  margin-bottom: var(--space-2, 6px);
+  padding-bottom: 4px;
+}
+
+[data-density="compact"] .group-title {
+  font-size: var(--font-size-md, 1rem);
 }
 
 /* --------------------------------------------------------------------------
@@ -274,9 +320,14 @@ body {
 }
 
 @media (min-width: 1024px) {
-  /* 寬螢幕時，同一分組內的卡片可採兩欄排列 */
-  .group-section .manga-card {
-    /* 若未來改用 grid 容器，可在此切換；目前維持單欄確保可讀性 */
+  .app-main {
+    padding-left: var(--space-6, 32px);
+    padding-right: var(--space-6, 32px);
+  }
+
+  /* 緊湊密度＋寬螢幕：同一分組內卡片自動多欄 */
+  [data-density="compact"] .group-cards {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   }
 }
 

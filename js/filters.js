@@ -1,8 +1,10 @@
 /* ==========================================================================
    filters.js
-   篩選與搜尋：狀態、類別、類型、形式、地區、收藏、標題/作者關鍵字
+   篩選與搜尋：假名行、狀態、類別、類型、形式、地區、收藏、標題/作者關鍵字
    純函式模組，不依賴 DOM 或 IndexedDB
    ========================================================================== */
+
+import { getKanaRow } from "./kana.js";
 
 /* --------------------------------------------------------------------------
    1. 預設篩選條件
@@ -17,6 +19,7 @@
  *   #filter-genre    → genre
  *   #filter-format   → format
  *   #filter-region   → region
+ *   #filter-row      → row（五十音分組，例如 あ行）
  *   #filter-favorite → favorite
  *
  * @returns {{
@@ -26,6 +29,7 @@
  *   genre: string,
  *   format: string,
  *   region: string,
+ *   row: string,
  *   favorite: boolean
  * }}
  */
@@ -37,6 +41,7 @@ export function createDefaultFilters() {
     genre: "",
     format: "",
     region: "",
+    row: "",
     favorite: false,
   };
 }
@@ -163,6 +168,10 @@ function matchesFilters(item, filters) {
     return false;
   }
 
+  if (filters.row && getKanaRow(item.kana) !== filters.row) {
+    return false;
+  }
+
   if (filters.favorite && !item.favorite) {
     return false;
   }
@@ -228,6 +237,10 @@ export function hasActiveFilters(filters) {
     return true;
   }
 
+  if (asString(filters.row) !== "") {
+    return true;
+  }
+
   if (filters.favorite === true) {
     return true;
   }
@@ -264,6 +277,9 @@ export function getActiveFilterLabels(filters) {
   }
   if (merged.region) {
     active.push({ key: "region", label: `地區：${merged.region}` });
+  }
+  if (merged.row) {
+    active.push({ key: "row", label: `假名行：${merged.row}` });
   }
   if (merged.favorite === true) {
     active.push({ key: "favorite", label: "只看收藏" });

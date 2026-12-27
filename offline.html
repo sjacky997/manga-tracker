@@ -169,16 +169,16 @@
   <main class="offline-card" role="main" aria-labelledby="offline-title">
     <div class="offline-icon" aria-hidden="true">📡</div>
 
-    <h1 id="offline-title">目前處於離線狀態</h1>
-    <p>無法載入「漫畫紀錄」頁面。可能是網路連線中斷，或應用尚未完成首次快取。</p>
-    <p>你的漫畫紀錄保存在此裝置的 IndexedDB 中，不會因離線而遺失。</p>
+    <h1 id="offline-title" data-offline="title">目前處於離線狀態</h1>
+    <p data-offline="lead">無法載入「漫畫紀錄」頁面。可能是網路連線中斷，或應用尚未完成首次快取。</p>
+    <p data-offline="safe">你的漫畫紀錄保存在此裝置的 IndexedDB 中，不會因離線而遺失。</p>
 
     <div class="actions">
-      <button type="button" id="btn-retry" class="btn-primary">重新載入</button>
-      <a class="btn" href="./index.html">返回首頁</a>
+      <button type="button" id="btn-retry" class="btn-primary" data-offline="retry">重新載入</button>
+      <a class="btn" href="./index.html" data-offline="home">返回首頁</a>
     </div>
 
-    <p class="hint">
+    <p class="hint" data-offline="hint">
       若持續出現此頁面，請確認裝置已連線後重試。第一次使用需在線上載入一次，之後即可離線使用。
     </p>
   </main>
@@ -186,6 +186,54 @@
   <script>
     (function () {
       "use strict";
+
+      // 離線頁不載入模組，直接讀同一個 localStorage 鍵決定語言
+      var TEXT = {
+        "zh-Hant": {
+          title: "目前處於離線狀態",
+          lead: "無法載入「漫畫紀錄」頁面。可能是網路連線中斷，或應用尚未完成首次快取。",
+          safe: "你的漫畫紀錄保存在此裝置的 IndexedDB 中，不會因離線而遺失。",
+          retry: "重新載入",
+          home: "返回首頁",
+          hint: "若持續出現此頁面，請確認裝置已連線後重試。第一次使用需在線上載入一次，之後即可離線使用。",
+          restored: "網路已恢復，重新載入中…"
+        },
+        ja: {
+          title: "現在オフラインです",
+          lead: "「漫画記録」のページを読み込めません。通信が切れているか、初回のキャッシュが完了していない可能性があります。",
+          safe: "漫画の記録はこの端末の IndexedDB に保存されているため、オフラインでも失われません。",
+          retry: "再読み込み",
+          home: "ホームに戻る",
+          hint: "この画面が続く場合は、接続を確認してから再試行してください。初回のみオンラインでの読み込みが必要で、その後はオフラインでも使えます。",
+          restored: "オンラインに戻りました。再読み込み中…"
+        }
+      };
+
+      var locale = "zh-Hant";
+      try {
+        var stored = window.localStorage.getItem("manga-tracker:locale");
+        if (stored === "ja" || stored === "zh-Hant") {
+          locale = stored;
+        } else if ((navigator.language || "").toLowerCase().indexOf("ja") === 0) {
+          locale = "ja";
+        }
+      } catch (err) {
+        // localStorage 不可用時維持繁中
+      }
+
+      var strings = TEXT[locale] || TEXT["zh-Hant"];
+      document.documentElement.setAttribute("lang", locale);
+      document.title = strings.title;
+
+      Array.prototype.forEach.call(
+        document.querySelectorAll("[data-offline]"),
+        function (el) {
+          var key = el.getAttribute("data-offline");
+          if (strings[key]) {
+            el.textContent = strings[key];
+          }
+        }
+      );
 
       var retryButton = document.getElementById("btn-retry");
 
@@ -198,7 +246,7 @@
       // 網路恢復時提示並可自動重新載入（延遲 800ms 避免連線不穩時反覆重整）
       window.addEventListener("online", function () {
         if (retryButton) {
-          retryButton.textContent = "網路已恢復，重新載入中…";
+          retryButton.textContent = strings.restored;
           retryButton.disabled = true;
         }
         window.setTimeout(function () {

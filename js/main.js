@@ -8,6 +8,8 @@ import { init as initApp } from "./app.js";
 import { initPWA } from "./pwa.js";
 import { showToast } from "./ui/toast.js";
 import { $ } from "./utils/dom.js";
+import { applyI18n, t } from "./i18n.js";
+import { APP_BUILD } from "./constants.js";
 
 /* --------------------------------------------------------------------------
    1. 啟動狀態
@@ -25,6 +27,27 @@ async function bootstrap() {
   }
   started = true;
 
+  // 先把實際執行的版本寫到頁首，任何時候截圖都能確認新舊
+  stampVersion();
+
+  // 建置標記：DevTools Console 第一行就能確認目前載入的是哪一版
+  const buildMeta = document.querySelector('meta[name="app-build"]');
+  const pageBuild = buildMeta ? buildMeta.getAttribute("content") : "";
+  console.info("[main] build", APP_BUILD, "| page", pageBuild || "(未標記)");
+
+  // 新舊檔案混搭偵測：HTML 是新的、js 是舊的（或反之）時直接講清楚
+  if (pageBuild && pageBuild !== APP_BUILD) {
+    renderFatalError(
+      t("main.versionMismatch") +
+        `（HTML ${pageBuild} / JS ${APP_BUILD}）` +
+        t("main.versionMismatchHint")
+    );
+    return;
+  }
+
+  // 先套用介面語言，避免以錯誤語言閃一下
+  applyI18n();
+
   // PWA 註冊不阻塞應用啟動；失敗只記錄，不影響核心功能
   try {
     initPWA();
@@ -34,9 +57,7 @@ async function bootstrap() {
 
   // 檢查 IndexedDB 可用性，避免在舊瀏覽器或私密模式下直接崩潰
   if (typeof indexedDB === "undefined") {
-    renderFatalError(
-      "此瀏覽器不支援 IndexedDB，無法儲存漫畫紀錄。請改用較新的瀏覽器。"
-    );
+    renderFatalError(t("main.noIdb"));
     return;
   }
 
@@ -44,22 +65,49 @@ async function bootstrap() {
     await initApp();
   } catch (err) {
     console.error("[main] 應用初始化失敗：", err);
-    renderFatalError(
-      "應用初始化失敗。請重新整理頁面；若問題持續，請確認瀏覽器允許本站使用 IndexedDB。"
-    );
+    renderFatalError(t("main.initFailed"));
     return;
   }
 
   // 啟動完成後移除載入中狀態（若有）
   hideBootLoading();
+  window.__mangaBootOk = true;
 }
 
 /* --------------------------------------------------------------------------
    3. 啟動失敗的降級顯示
    -------------------------------------------------------------------------- */
 
+/**
+ * 把實際執行的 JS 版本寫到頁首標記，方便一眼判斷新舊檔是否混搭。
+ */
+function stampVersion() {
+  const el = $("#app-version");
+  if (!el) {
+    return;
+  }
+  const meta = document.querySelector('meta[name="app-build"]');
+  const pageBuild = meta ? meta.getAttribute("content") : "";
+  el.textContent = `v${APP_BUILD}`;
+  el.title = `JS 建置版本 ${APP_BUILD}｜HTML ${pageBuild || "未標記"}`;
+}
+
 function renderFatalError(message) {
+  // 已由應用自己處理錯誤，關掉看門狗的保底橫幅，避免重複提示
+  window.__mangaBootOk = true;
   hideBootLoading();
+
+  // 同時顯示頁面上的紅框，讓訊息顯眼且不會被空狀態文字蓋掉
+  const fatalBox = $("#app-fatal");
+  let shownInBanner = false;
+  if (fatalBox) {
+    shownInBanner = true;
+    fatalBox.hidden = false;
+    const detail = fatalBox.querySelector("[data-fatal-detail]");
+    if (detail) {
+      detail.textContent = message;
+    }
+  }
 
   const listEl = $("#manga-list");
   const emptyEl = $("#empty-state");
@@ -68,11 +116,11 @@ function renderFatalError(message) {
     listEl.innerHTML = "";
   }
 
-  if (emptyEl) {
+  if (emptyEl && !shownInBanner) {
     emptyEl.hidden = false;
     emptyEl.textContent = message;
     emptyEl.setAttribute("role", "alert");
-  } else {
+  } else if (!emptyEl) {
     // 極端情況：連空狀態容器都沒有，直接以 Toast 提示
     try {
       showToast(message, "error");
@@ -126,7 +174,7 @@ function onReady() {
   showBootLoading();
   bootstrap().catch((err) => {
     console.error("[main] 未預期的啟動錯誤：", err);
-    renderFatalError("發生未預期的錯誤，請重新整理頁面。");
+    renderFatalError(t("main.unexpected"));
   });
 }
 

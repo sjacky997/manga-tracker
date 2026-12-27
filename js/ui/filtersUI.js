@@ -6,6 +6,7 @@
    ========================================================================== */
 
 import { $, on, debounce } from "../utils/dom.js";
+import { t } from "../i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 元素選擇器
@@ -18,6 +19,7 @@ const SELECTORS = Object.freeze({
   genre: "#filter-genre",
   format: "#filter-format",
   region: "#filter-region",
+  row: "#filter-row",
   favorite: "#filter-favorite",
   reset: "#btn-reset-filters",
   summary: "#filter-summary",
@@ -78,6 +80,7 @@ export function initFiltersUI({ onChange: changeCb, onReset: resetCb } = {}) {
     SELECTORS.genre,
     SELECTORS.format,
     SELECTORS.region,
+    SELECTORS.row,
   ];
 
   for (const selector of changeSelectors) {
@@ -117,7 +120,7 @@ export function initFiltersUI({ onChange: changeCb, onReset: resetCb } = {}) {
 /**
  * 讀取目前 UI 上的篩選條件。
  * @returns {{ search: string, status: string, category: string, genre: string,
- *   format: string, region: string, favorite: boolean }}
+ *   format: string, region: string, row: string, favorite: boolean }}
  */
 export function getFiltersFromUI() {
   return {
@@ -127,6 +130,7 @@ export function getFiltersFromUI() {
     genre: valueOf(SELECTORS.genre),
     format: valueOf(SELECTORS.format),
     region: valueOf(SELECTORS.region),
+    row: valueOf(SELECTORS.row),
     favorite: checkedOf(SELECTORS.favorite),
   };
 }
@@ -144,6 +148,7 @@ export function resetFiltersUI() {
     SELECTORS.genre,
     SELECTORS.format,
     SELECTORS.region,
+    SELECTORS.row,
   ]) {
     const el = $(selector);
     if (el) {
@@ -178,8 +183,8 @@ export function setFilterSummary({ filteredCount, totalCount, active } = {}) {
   }
 
   const text = active
-    ? `顯示 ${filtered} / ${total} 筆漫畫`
-    : `共 ${total} 筆漫畫`;
+    ? t("summary.filtered", { filtered, total })
+    : t("summary.all", { total });
 
   summaryEl.textContent = text;
   summaryEl.hidden = false;

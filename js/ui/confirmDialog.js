@@ -8,6 +8,7 @@
 
 import { CONFIRM_DEFAULTS } from "../constants.js";
 import { $, on } from "../utils/dom.js";
+import { t } from "../i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 狀態
@@ -137,20 +138,19 @@ export function confirmDialog(options = {}) {
   dialogEl = dialog;
   bindButtons(refs);
 
+  const fallbackTitle = t("common.confirm") || CONFIRM_DEFAULTS.TITLE;
   if (title) {
-    title.textContent = opts.title || CONFIRM_DEFAULTS.TITLE;
-  } else {
-    title.textContent = CONFIRM_DEFAULTS.TITLE;
+    title.textContent = opts.title || fallbackTitle;
   }
 
   message.textContent = opts.message || "";
 
   if (ok) {
-    ok.textContent = opts.confirmText || CONFIRM_DEFAULTS.CONFIRM_TEXT;
+    ok.textContent = opts.confirmText || fallbackTitle;
     ok.classList.toggle("btn-danger", Boolean(opts.danger));
   }
   if (cancel) {
-    cancel.textContent = opts.cancelText || CONFIRM_DEFAULTS.CANCEL_TEXT;
+    cancel.textContent = opts.cancelText || t("common.cancel");
   }
 
   // 若上一次的 Promise 尚未結束，先結束它（視為取消）

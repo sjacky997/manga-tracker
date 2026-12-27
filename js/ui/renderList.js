@@ -7,6 +7,7 @@
 
 import { STATUS_BADGE_CLASS } from "../constants.js";
 import { $, createElement, clear, delegate } from "../utils/dom.js";
+import { t, labelForEnum, labelForRow } from "../i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 常數
@@ -18,6 +19,40 @@ const ACTION = Object.freeze({
   DELETE: "delete",
   FAVORITE: "favorite",
 });
+
+/**
+ * 目前已綁定的容器（同一容器只綁一次點擊委派）。
+ * 每次改版常見的錯誤：重新渲染時再 delegate 一次，
+ * 導致點一下按鈕被呼叫 N 次（N = 已渲染次數），
+ * 收藏會連點、提示訊息會一次噴一堆。
+ */
+const BOUND_CONTAINERS = new WeakSet();
+
+/** 最新的回呼集合；委派處理器只讀這裡，不另外重新綁定 */
+let activeCallbacks = {};
+
+/**
+ * 列表的點擊委派處理器。
+ * @param {MouseEvent} event
+ * @param {Element} target 符合 [data-action] 的元素
+ */
+function handleListClick(event, target) {
+  const card = target.closest(".manga-card");
+  if (!card || !card.dataset.id) {
+    return;
+  }
+
+  const id = card.dataset.id;
+  const action = target.dataset.action;
+
+  if (action === ACTION.EDIT && activeCallbacks.onEdit) {
+    activeCallbacks.onEdit(id);
+  } else if (action === ACTION.DELETE && activeCallbacks.onDelete) {
+    activeCallbacks.onDelete(id);
+  } else if (action === ACTION.FAVORITE && activeCallbacks.onToggleFavorite) {
+    activeCallbacks.onToggleFavorite(id);
+  }
+}
 
 /* --------------------------------------------------------------------------
    2. 徽章輔助
@@ -49,30 +84,30 @@ function buildBadges(item) {
   const badges = [];
 
   const statusClass = STATUS_BADGE_CLASS[item.status];
-  const statusBadge = makeBadge(item.status, statusClass);
+  const statusBadge = makeBadge(labelForEnum("status", item.status), statusClass);
   if (statusBadge) {
     badges.push(statusBadge);
   }
 
-  const categoryBadge = makeBadge(item.category, "badge--category");
+  const categoryBadge = makeBadge(labelForEnum("category", item.category), "badge--category");
   if (categoryBadge) {
     badges.push(categoryBadge);
   }
 
   const genres = Array.isArray(item.genres) ? item.genres : [];
   for (const genre of genres) {
-    const genreBadge = makeBadge(genre, "badge--genre");
+    const genreBadge = makeBadge(labelForEnum("genre", genre), "badge--genre");
     if (genreBadge) {
       badges.push(genreBadge);
     }
   }
 
-  const formatBadge = makeBadge(item.format, "badge--format");
+  const formatBadge = makeBadge(labelForEnum("format", item.format), "badge--format");
   if (formatBadge) {
     badges.push(formatBadge);
   }
 
-  const regionBadge = makeBadge(item.region, "badge--region");
+  const regionBadge = makeBadge(labelForEnum("region", item.region), "badge--region");
   if (regionBadge) {
     badges.push(regionBadge);
   }
@@ -81,26 +116,29 @@ function buildBadges(item) {
 }
 
 /**
- * 建立明細欄位（作者／出版社）。
+ * 建立單行明細（作者／出版社）。
+ * 標籤與值並排，方便在緊湊版面中與其他欄位共用一行。
+ *
  * @param {string} label
  * @param {string} value
  * @returns {HTMLElement|null}
  */
-function makeDetail(label, value) {
+function makeFact(label, value) {
   const v = (value || "").trim();
   if (!v) {
     return null;
   }
-  const dt = createElement("dt", { text: label });
-  const dd = createElement("dd", { text: v });
-  return createElement("div", {
-    className: "manga-card__detail",
-    children: [dt, dd],
+  return createElement("span", {
+    className: "manga-card__fact",
+    children: [
+      createElement("span", { className: "manga-card__fact-label", text: label }),
+      createElement("span", { className: "manga-card__fact-value", text: v }),
+    ],
   });
 }
 
 /**
- * 組裝話數進度區塊。
+ * 組裝話數進度：左「已看／總」，右細進度條。
  * @param {object} item
  * @returns {HTMLElement|null}
  */
@@ -112,9 +150,16 @@ function buildChapters(item) {
     return null;
   }
 
-  const text = `已看 ${read ?? "—"} / 總 ${total ?? "—"}`;
-  const wrap = createElement("div", { className: "manga-card__chapters" });
-  wrap.textContent = text;
+  const row = createElement("div", { className: "manga-card__progress-row" });
+  row.appendChild(
+    createElement("span", {
+      className: "manga-card__chapters",
+      text: t("list.chapters", {
+        read: read ?? "—",
+        total: total ?? "—",
+      }),
+    })
+  );
 
   if (total != null && total > 0) {
     const progress = createElement("div", { className: "manga-card__progress" });
@@ -122,18 +167,47 @@ function buildChapters(item) {
     const pct = Math.min(100, Math.max(0, Math.round(((read ?? 0) / total) * 100)));
     bar.style.width = `${pct}%`;
     progress.appendChild(bar);
-    wrap.appendChild(progress);
+    row.appendChild(progress);
   }
 
-  return wrap;
+  return row;
 }
 
 /* --------------------------------------------------------------------------
    3. 卡片組裝
    -------------------------------------------------------------------------- */
 
+/* 卡片右上角圖示（靜態字串，不含使用者資料） */
+const ICON_EDIT =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg>';
+
+const ICON_DELETE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12h10l1-12"/><path d="M10 11v5"/><path d="M14 11v5"/></svg>';
+
+/**
+ * 建立右上角的圖示按鈕。
+ * @param {string} action data-action 值
+ * @param {string} label 無障礙名稱
+ * @param {string} icon 內嵌 SVG 字串
+ * @param {boolean} [danger]
+ * @returns {HTMLElement}
+ */
+function makeToolButton(action, label, icon, danger = false) {
+  const btn = createElement("button", {
+    type: "button",
+    className: ["card-tool", danger ? "card-tool--danger" : ""].filter(Boolean),
+    attrs: { "aria-label": label, title: label },
+    dataset: { action },
+  });
+  btn.innerHTML = icon;
+  return btn;
+}
+
 /**
  * 建立單張漫畫卡片。
+ * 結構：標題列（標題／假名＋右側工具）→ 徽章 → 作者／出版社 → 進度 → 備註。
+ * 實際高度由 CSS 的 [data-density] 控制，兩種密度共用同一份 DOM。
+ *
  * @param {object} item 漫畫紀錄
  * @returns {HTMLElement}
  */
@@ -143,35 +217,44 @@ function buildCard(item) {
     dataset: { id: item.id },
   });
 
-  /* 標題列：標題＋假名＋星形收藏 */
-  const titleBox = createElement("div");
-  const titleEl = createElement("h3", {
-    className: "manga-card__title",
-    text: item.title || "（無標題）",
-  });
-  titleBox.appendChild(titleEl);
-
+  /* 標題列 */
+  const heading = createElement("div", { className: "manga-card__heading" });
+  heading.appendChild(
+    createElement("h3", {
+      className: "manga-card__title",
+      text: item.title || t("list.untitled"),
+    })
+  );
   if ((item.kana || "").trim()) {
-    const kanaEl = createElement("span", {
-      className: "manga-card__kana",
-      text: item.kana,
-    });
-    titleBox.appendChild(kanaEl);
+    heading.appendChild(
+      createElement("span", { className: "manga-card__kana", text: item.kana })
+    );
   }
 
+  /* 右側工具：收藏、編輯、刪除 */
   const starBtn = createElement("button", {
     type: "button",
     className: "star-btn",
     attrs: {
       "aria-pressed": item.favorite ? "true" : "false",
-      "aria-label": "切換收藏",
+      "aria-label": t("list.favoriteToggle"),
+      title: t("list.favoriteToggle"),
     },
     dataset: { action: ACTION.FAVORITE },
   });
 
+  const tools = createElement("div", {
+    className: "manga-card__tools",
+    children: [
+      starBtn,
+      makeToolButton(ACTION.EDIT, t("list.edit"), ICON_EDIT),
+      makeToolButton(ACTION.DELETE, t("list.delete"), ICON_DELETE, true),
+    ],
+  });
+
   const header = createElement("div", {
     className: "manga-card__header",
-    children: [titleBox, starBtn],
+    children: [heading, tools],
   });
 
   /* 徽章列 */
@@ -181,12 +264,12 @@ function buildCard(item) {
     meta.appendChild(badge);
   }
 
-  /* 明細（作者／出版社） */
-  const details = createElement("dl", { className: "manga-card__details" });
-  const authorDetail = makeDetail("作者", item.author);
-  const publisherDetail = makeDetail("出版社", item.publisher);
-  if (authorDetail) details.appendChild(authorDetail);
-  if (publisherDetail) details.appendChild(publisherDetail);
+  /* 作者／出版社（單行） */
+  const facts = createElement("div", { className: "manga-card__facts" });
+  const authorFact = makeFact(t("form.author"), item.author);
+  const publisherFact = makeFact(t("form.publisher"), item.publisher);
+  if (authorFact) facts.appendChild(authorFact);
+  if (publisherFact) facts.appendChild(publisherFact);
 
   const chapters = buildChapters(item);
 
@@ -195,30 +278,11 @@ function buildCard(item) {
     ? createElement("p", { className: "manga-card__note", text: note })
     : null;
 
-  /* 操作列 */
-  const editBtn = createElement("button", {
-    type: "button",
-    className: "btn",
-    dataset: { action: ACTION.EDIT },
-    text: "編輯",
-  });
-  const deleteBtn = createElement("button", {
-    type: "button",
-    className: "btn",
-    dataset: { action: ACTION.DELETE },
-    text: "刪除",
-  });
-  const actions = createElement("div", {
-    className: "manga-card__actions",
-    children: [editBtn, deleteBtn],
-  });
-
   card.appendChild(header);
   if (meta.childElementCount > 0) card.appendChild(meta);
-  if (details.childElementCount > 0) card.appendChild(details);
+  if (facts.childElementCount > 0) card.appendChild(facts);
   if (chapters) card.appendChild(chapters);
   if (noteEl) card.appendChild(noteEl);
-  card.appendChild(actions);
 
   return card;
 }
@@ -229,24 +293,30 @@ function buildCard(item) {
  * @returns {HTMLElement}
  */
 function buildGroup(group) {
-  const section = createElement("section", { className: "group-section" });
+  const section = createElement("section", {
+    className: "group-section",
+    dataset: { row: group.row || "其他" },
+  });
 
   const header = createElement("header", { className: "group-header" });
   const title = createElement("h2", {
     className: "group-title",
-    text: group.row || "其他",
+    text: labelForRow(group.row) || t("row.other"),
   });
   const count = createElement("span", {
     className: "group-count",
-    text: `${group.items.length} 筆`,
+    text: t("list.count", { count: group.items.length }),
   });
   header.appendChild(title);
   header.appendChild(count);
   section.appendChild(header);
 
+  // 卡片放在獨立容器，方便寬螢幕切成多欄
+  const cards = createElement("div", { className: "group-cards" });
   for (const item of group.items) {
-    section.appendChild(buildCard(item));
+    cards.appendChild(buildCard(item));
   }
+  section.appendChild(cards);
 
   return section;
 }
@@ -279,23 +349,12 @@ export function renderList(container, groups, callbacks = {}) {
     container.appendChild(buildGroup(group));
   }
 
-  // 事件委派：依 data-action 與資料 id 回呼
-  delegate(container, "click", "[data-action]", (event, target) => {
-    const card = target.closest(".manga-card");
-    if (!card || !card.dataset.id) {
-      return;
-    }
-    const id = card.dataset.id;
-    const action = target.dataset.action;
-
-    if (action === ACTION.EDIT && callbacks.onEdit) {
-      callbacks.onEdit(id);
-    } else if (action === ACTION.DELETE && callbacks.onDelete) {
-      callbacks.onDelete(id);
-    } else if (action === ACTION.FAVORITE && callbacks.onToggleFavorite) {
-      callbacks.onToggleFavorite(id);
-    }
-  });
+  // 事件委派：同一個容器只綁一次，之後只更新回呼
+  activeCallbacks = callbacks || {};
+  if (!BOUND_CONTAINERS.has(container)) {
+    delegate(container, "click", "[data-action]", handleListClick);
+    BOUND_CONTAINERS.add(container);
+  }
 }
 
 export default { renderList };

@@ -10,6 +10,7 @@
 import { showToast } from "./ui/toast.js";
 import { confirmDialog } from "./ui/confirmDialog.js";
 import { TOAST_TYPES } from "./constants.js";
+import { t } from "./i18n.js";
 
 /* --------------------------------------------------------------------------
    1. 狀態
@@ -55,9 +56,57 @@ export function initPWA() {
    3. Service Worker 註冊
    -------------------------------------------------------------------------- */
 
+/**
+ * 本機開發環境（localhost / 127.0.0.1 / [::1]）不註冊 SW，
+ * 並主動註銷舊的註冊與快取，避免覆蓋檔案後仍被舊版模組黏住。
+ * 正式部署（https 網域）才啟用離線快取。
+ * @returns {boolean}
+ */
+function isLocalDevHost() {
+  const host = String(location.hostname || "").toLowerCase();
+  return (
+    host === "localhost" ||
+    host === "127.0.0.1" ||
+    host === "0.0.0.0" ||
+    host === "[::1]" ||
+    host === "::1" ||
+    host.endsWith(".localhost")
+  );
+}
+
+/** 註銷本機既有的 SW 並清掉本應用快取（不動 IndexedDB）。 */
+async function purgeLocalServiceWorker() {
+  try {
+    if ("serviceWorker" in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map((reg) => reg.unregister()));
+      if (regs.length) {
+        console.info("[pwa] 本機環境：已註銷舊的 Service Worker。");
+      }
+    }
+    if (typeof caches !== "undefined") {
+      const keys = await caches.keys();
+      const mine = keys.filter((key) => key.startsWith("manga-tracker"));
+      await Promise.all(mine.map((key) => caches.delete(key)));
+      if (mine.length) {
+        console.info("[pwa] 本機環境：已清除舊快取", mine.join(", "));
+      }
+    }
+  } catch (err) {
+    console.warn("[pwa] 本機環境清理 Service Worker 失敗：", err);
+  }
+}
+
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) {
     console.info("[pwa] 此瀏覽器不支援 Service Worker，略過註冊。");
+    return;
+  }
+
+  // 本機開發：完全不使用 SW，並把舊的註冊／快取清掉
+  if (isLocalDevHost()) {
+    console.info("[pwa] 本機環境（localhost）不啟用 Service Worker，直接走網路。");
+    purgeLocalServiceWorker();
     return;
   }
 
@@ -134,12 +183,10 @@ function handleUpdateAvailable(reg) {
 async function promptUpdate(reg) {
   try {
     const ok = await confirmDialog({
-      title: "有新版本",
-      message:
-        "應用有新版本可用。要立即重新載入以套用更新嗎？\n" +
-        "（若選擇「稍後」，下次開啟時仍會提示。）",
-      confirmText: "立即更新",
-      cancelText: "稍後",
+      title: t("pwa.updateTitle"),
+      message: t("pwa.updateMessage"),
+      confirmText: t("pwa.updateNow"),
+      cancelText: t("pwa.later"),
     });
 
     if (ok) {
@@ -147,7 +194,7 @@ async function promptUpdate(reg) {
     } else {
       // 允許下次再提示
       updatePromptShown = false;
-      showToast("已略過更新，稍後會再次提示。", TOAST_TYPES.INFO);
+      showToast(t("pwa.updateSkipped"), TOAST_TYPES.INFO);
     }
   } catch (err) {
     console.warn("[pwa] 更新提示失敗：", err);
@@ -218,7 +265,7 @@ function bindOnlineOffline() {
 
   window.addEventListener("offline", () => {
     isOffline = true;
-    showToast("目前處於離線狀態，資料仍會保存在本機。", TOAST_TYPES.WARNING);
+    showToast(t("pwa.offline"), TOAST_TYPES.WARNING);
     updateBodyClass(true);
   });
 
@@ -228,7 +275,7 @@ function bindOnlineOffline() {
     updateBodyClass(false);
 
     if (wasOffline) {
-      showToast("網路已恢復。", TOAST_TYPES.SUCCESS);
+      showToast(t("pwa.online"), TOAST_TYPES.SUCCESS);
     }
   });
 
@@ -260,7 +307,7 @@ function bindInstallPrompt() {
   window.addEventListener("appinstalled", () => {
     deferredInstallPrompt = null;
     hideInstallButton();
-    showToast("已安裝「漫畫紀錄」。", TOAST_TYPES.SUCCESS);
+    showToast(t("pwa.installed", { app: t("app.title") }), TOAST_TYPES.SUCCESS);
   });
 
   // 若頁面有安裝按鈕，綁定點擊
@@ -291,10 +338,7 @@ function hideInstallButton() {
  */
 export async function promptInstall() {
   if (!deferredInstallPrompt) {
-    showToast(
-      "目前無法顯示安裝提示。請使用瀏覽器選單的「安裝應用程式」或「加入主畫面」。",
-      TOAST_TYPES.INFO
-    );
+    showToast(t("pwa.installUnavailable"), TOAST_TYPES.INFO);
     return;
   }
 
@@ -306,13 +350,13 @@ export async function promptInstall() {
     const choice = await promptEvent.userChoice;
 
     if (choice && choice.outcome === "accepted") {
-      showToast("正在安裝…", TOAST_TYPES.INFO);
+      showToast(t("pwa.installing"), TOAST_TYPES.INFO);
     } else {
-      showToast("已取消安裝。", TOAST_TYPES.INFO);
+      showToast(t("pwa.installCanceled"), TOAST_TYPES.INFO);
     }
   } catch (err) {
     console.warn("[pwa] 安裝提示失敗：", err);
-    showToast("安裝提示失敗，請改用瀏覽器選單安裝。", TOAST_TYPES.ERROR);
+    showToast(t("pwa.installFailed"), TOAST_TYPES.ERROR);
   } finally {
     hideInstallButton();
   }

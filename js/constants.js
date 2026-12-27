@@ -28,6 +28,9 @@ export const APP_NAME = "漫畫紀錄";
 export const APP_SHORT_NAME = "漫畫紀錄";
 export const APP_LANG = "zh-Hant";
 
+/** 建置標記：必須與 index.html 的 <meta name="app-build"> 一致，用於偵測新舊檔案混搭 */
+export const APP_BUILD = "2026-12-27.13";
+
 /** 匯出 JSON 的 schema 版本；格式不相容時遞增 */
 export const EXPORT_SCHEMA_VERSION = 1;
 
@@ -150,6 +153,8 @@ export const LS_LAST_BACKUP_KEY = "manga-tracker:last-backup-at";
 /** localStorage 鍵：備份提醒間隔天數（可選，若未設定使用預設值） */
 export const LS_BACKUP_INTERVAL_KEY = "manga-tracker:backup-interval-days";
 
+/** localStorage 鍵：介面語言（"zh-Hant" | "ja"） */
+
 /** 預設備份提醒間隔天數 */
 export const DEFAULT_BACKUP_INTERVAL_DAYS = 14;
 
@@ -168,7 +173,7 @@ export const BACKUP_REMINDER_ENABLED = true;
 export const FAVORITE_FIRST_DEFAULT = false;
 
 /* --------------------------------------------------------------------------
-   9. 除錯開關
+   10. 除錯開關
    -------------------------------------------------------------------------- */
 
 /** 是否輸出除錯 log；正式部署可設為 false */
