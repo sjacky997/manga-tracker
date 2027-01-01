@@ -9,9 +9,10 @@
     "node": ">=18.0.0"
   },
   "scripts": {
-    "dev": "python3 -m http.server 8010",
+    "dev": "node dev-server.mjs",
     "start": "npm run dev",
-    "serve": "python3 -m http.server 8010",
+    "serve": "node dev-server.mjs",
+    "dev:python": "python3 -m http.server 8010",
     "test": "node --test tests/*.test.js",
     "test:watch": "node --test --watch tests/*.test.js",
     "check": "node --check sw.js && node --check js/main.js && node --check js/app.js"

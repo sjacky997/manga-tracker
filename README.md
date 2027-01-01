@@ -29,6 +29,7 @@ manga-tracker/
 ├── offline.html                # 離線回退頁
 ├── manifest.webmanifest        # PWA 設定
 ├── sw.js                       # Service Worker
+├── dev-server.mjs              # 本機開發伺服器（停用快取）
 ├── package.json                # 測試與本機伺服器腳本
 ├── css/                        # 樣式（reset / variables / layout / components / responsive）
 ├── js/
@@ -59,13 +60,11 @@ manga-tracker/
 # 進入專案目錄
 cd manga-tracker
 
-# 啟動本機靜態伺服器（預設埠 8010）
+# 啟動本機開發伺服器（預設埠 8010，已停用快取）
 npm run dev
-# 或
-python3 -m http.server 8010
 ```
 
-> 本機不需要任何特殊開發伺服器：`js/pwa.js` 在 localhost 完全不註冊 Service Worker，覆蓋檔案後一般重新載入就是最新版。
+> `npm run dev` 使用 `dev-server.mjs`（只用 Node 內建模組，無額外依賴），所有回應都加上 `Cache-Control: no-store`，因此覆蓋檔案後一般重新載入就是最新版。若改用 `npm run dev:python`（`python3 -m http.server 8010`），瀏覽器可能仍快取舊的 JS／CSS，需要 `Cmd+Shift+R` 強制重新載入。
 
 瀏覽器開啟 <http://localhost:8010/>。
 
@@ -105,11 +104,11 @@ npm test
 
 ## 本機開發與快取（為什麼不會再出現「按鈕按不到」）
 
-- **localhost／127.0.0.1 不註冊 Service Worker**：`js/pwa.js` 偵測到本機主機名稱時會直接跳過註冊，並主動註銷舊的註冊、刪掉 `manga-tracker*` 快取（不會動 IndexedDB）。因此覆蓋檔案後重新載入就是最新版，不必每次手動清快取。
+- **localhost／127.0.0.1 不註冊 Service Worker**：`js/pwa.js` 偵測到本機主機名稱時會直接跳過註冊，並主動註銷舊的註冊、刪掉 `manga-tracker*` 快取（不會動 IndexedDB）。加上 `npm run dev` 的 no-store 標頭，覆蓋檔案後重新載入就是最新版，不必每次手動清快取。
 - **只有部署到 https 網域才會啟用離線快取**；那裡的更新由頁面跳出「有新版本」提示處理，SW 快取版次在 `sw.js` 的 `CACHE_VERSION`。
 - **啟動失敗一定有畫面**：`index.html` 內嵌一段不依賴模組的看門狗，主程式由動態 `import()` 啟動。若某個 js 檔 404 或語法錯誤，列表上方會出現紅框並寫出原因與缺失檔名，而不是只有一片空白。
-- **沒有版本化載入器**：CSS／JS 一律用固定路徑引用（沒有 `?v=` 之類的查詢字串），頁面也沒有版本標記或版本比對機制；本機更新就是覆蓋檔案後一般重新載入。
-- **本機沒有額外開發伺服器需求**：`python3 -m http.server` 就夠，因為 localhost 不再有 SW 攔在中間。
+- **沒有版本化載入器**：CSS／JS 一律用固定路徑引用（沒有 `?v=` 之類的查詢字串），頁面也沒有版本標記或版本比對機制。
+- **本機用停用快取的開發伺服器**：`npm run dev` 執行 `dev-server.mjs`，對所有檔案送出 `Cache-Control: no-store`，所以本機更新就是覆蓋檔案後一般重新載入；不必依賴版本化網址，也不必每次硬重新載入。
 - **上述防護只對「新版載入過一次之後」有效**。如果瀏覽器裡還留著早期版本註冊的 Service Worker，它會把「舊的 index.html」直接從快取回給你，那段清除腳本根本沒機會執行，於是看起來像永遠不會更新——這種情況只需清一次（見下）。
 - 若真的遇到紅框：把整包 zip 覆蓋到 repo 根目錄，再按一次 `Cmd+Shift+R`（硬重新載入會繞過 SW 取得新檔案），之後本機就會自動清掉舊 SW。
 
