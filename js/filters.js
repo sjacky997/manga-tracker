@@ -1,6 +1,6 @@
 /* ==========================================================================
    filters.js
-   篩選與搜尋：假名行、狀態、類別、類型、形式、地區、收藏、標題/作者關鍵字
+   篩選與搜尋：假名行、狀態、類別、類型、形式、地區、收藏、標題/作畫/原作關鍵字
    純函式模組，不依賴 DOM 或 IndexedDB
    ========================================================================== */
 
@@ -106,7 +106,7 @@ function genresInclude(genres, target) {
 
 /**
  * 判斷單筆漫畫是否符合搜尋關鍵字。
- * 搜尋範圍：標題、作者、出版社、假名排序鍵。
+ * 搜尋範圍：標題、作畫、原作、出版社、假名排序鍵。
  * 多個關鍵字以空白分隔時，必須全部命中（AND）。
  *
  * @param {object} item
@@ -122,6 +122,7 @@ function matchesSearch(item, search) {
   const haystack = [
     asString(item.title),
     asString(item.author),
+    asString(item.writer),
     asString(item.publisher),
     asString(item.kana),
   ]

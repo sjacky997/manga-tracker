@@ -11,7 +11,7 @@
    -------------------------------------------------------------------------- */
 
 const CACHE_PREFIX = "manga-tracker";
-const CACHE_VERSION = "v17";
+const CACHE_VERSION = "v18";
 const CACHE_NAME = `${CACHE_PREFIX}-${CACHE_VERSION}`;
 
 /** 應用註冊範圍，例如 https://example.com/ 或 https://example.com/repo/ */

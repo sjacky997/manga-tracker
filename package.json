@@ -2,7 +2,7 @@
   "name": "manga-tracker",
   "version": "1.0.0",
   "private": true,
-  "description": "個人漫畫閱讀紀錄 PWA：記錄標題、話數、狀態、類別、類型、形式、地區、作者與出版社，支援五十音排序、星形收藏與 JSON 備份。",
+  "description": "個人漫畫閱讀紀錄 PWA：記錄標題、話數、狀態、類別、類型、形式、地區、作畫、原作與出版社，支援五十音排序、星形收藏與 JSON 備份。",
   "type": "module",
   "license": "MIT",
   "engines": {

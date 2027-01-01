@@ -13,7 +13,7 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* 確保長標題、作者名不會撐破卡片 */
+/* 確保長標題、作畫／原作名不會撐破卡片 */
 .manga-card__title,
 .manga-card__fact-value,
 .manga-card__note {

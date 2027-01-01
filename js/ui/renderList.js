@@ -116,7 +116,7 @@ function buildBadges(item) {
 }
 
 /**
- * 建立單行明細（作者／出版社）。
+ * 建立單行明細（作畫、原作／出版社）。
  * 標籤與值並排，方便在緊湊版面中與其他欄位共用一行。
  *
  * @param {string} label
@@ -205,7 +205,7 @@ function makeToolButton(action, label, icon, danger = false) {
 
 /**
  * 建立單張漫畫卡片。
- * 結構：標題列（標題／假名＋右側工具）→ 徽章 → 作者／出版社 → 進度 → 備註。
+ * 結構：標題列（標題／假名＋右側工具）→ 徽章 → 作畫／原作／出版社 → 進度 → 備註。
  * 實際高度由 CSS 的 [data-density] 控制，兩種密度共用同一份 DOM。
  *
  * @param {object} item 漫畫紀錄
@@ -264,11 +264,13 @@ function buildCard(item) {
     meta.appendChild(badge);
   }
 
-  /* 作者／出版社（單行） */
+  /* 作畫／原作／出版社（單行） */
   const facts = createElement("div", { className: "manga-card__facts" });
   const authorFact = makeFact(t("form.author"), item.author);
+  const writerFact = makeFact(t("form.writer"), item.writer);
   const publisherFact = makeFact(t("form.publisher"), item.publisher);
   if (authorFact) facts.appendChild(authorFact);
+  if (writerFact) facts.appendChild(writerFact);
   if (publisherFact) facts.appendChild(publisherFact);
 
   const chapters = buildChapters(item);

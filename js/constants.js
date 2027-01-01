@@ -110,6 +110,7 @@ export const MANGA_FIELDS = Object.freeze([
   "format",
   "region",
   "author",
+  "writer",
   "publisher",
   "favorite",
   "note",

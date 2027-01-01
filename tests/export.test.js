@@ -19,6 +19,7 @@ function rawRecord(id, title) {
     format: "",
     region: "",
     author: "",
+    writer: "",
     publisher: "",
     favorite: false,
     note: "",
@@ -46,7 +47,9 @@ test("buildExportPayload 去除重複 id 並補上計數", () => {
 });
 
 test("serializeExportJson 可還原為物件", () => {
-  const payload = buildExportPayload([rawRecord("1", "單本")], {
+  const record = rawRecord("1", "單本");
+  record.writer = "原作範例";
+  const payload = buildExportPayload([record], {
     sort: false,
     exportedAt: "2026-12-25T06:00:00.000Z",
   });
@@ -55,4 +58,5 @@ test("serializeExportJson 可還原為物件", () => {
   const parsed = JSON.parse(text);
   assert.equal(parsed.count, 1);
   assert.equal(parsed.items[0].id, "1");
+  assert.equal(parsed.items[0].writer, "原作範例");
 });

@@ -162,6 +162,7 @@ function fillForm(record) {
   formEl.elements.format.value = r.format || "";
   formEl.elements.region.value = r.region || "";
   formEl.elements.author.value = r.author || "";
+  formEl.elements.writer.value = r.writer || "";
   formEl.elements.publisher.value = r.publisher || "";
   formEl.elements.favorite.checked = Boolean(r.favorite);
   formEl.elements.note.value = r.note || "";
@@ -200,6 +201,7 @@ function readFormData() {
     format: String(fd.get("format") || ""),
     region: String(fd.get("region") || ""),
     author: String(fd.get("author") || ""),
+    writer: String(fd.get("writer") || ""),
     publisher: String(fd.get("publisher") || ""),
     favorite: fd.get("favorite") === "on",
     note: String(fd.get("note") || ""),

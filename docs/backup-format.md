@@ -23,6 +23,7 @@
       "format": "黑白",
       "region": "日本",
       "author": "堀越耕平",
+      "writer": "",
       "publisher": "集英社",
       "favorite": true,
       "note": "持續連載中",

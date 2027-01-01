@@ -16,7 +16,8 @@
 | `genres` | `string[]` | 否 | 類型（多選）；僅保留列舉內的值。 |
 | `format` | `string` | 否 | 形式（黑白／彩漫）；不在列舉內時存空字串。 |
 | `region` | `string` | 否 | 地區；不在列舉內時存空字串。 |
-| `author` | `string` | 否 | 作者。 |
+| `author` | `string` | 否 | 作畫（漫畫家）。欄位名稱沿用舊版 `author`，舊資料與舊備份可直接相容。 |
+| `writer` | `string` | 否 | 原作（原作故事／原案）；原創漫畫可留空。 |
 | `publisher` | `string` | 否 | 出版社。 |
 | `favorite` | `boolean` | 否 | 是否加入收藏（星形標籤）。預設 `false`。 |
 | `note` | `string` | 否 | 備註。 |
@@ -88,6 +89,7 @@
   "format": "黑白",
   "region": "日本",
   "author": "堀越耕平",
+  "writer": "",
   "publisher": "集英社",
   "favorite": true,
   "note": "持續連載中",

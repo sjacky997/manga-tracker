@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#6b4fbb">
-  <meta name="description" content="個人漫畫閱讀紀錄：記錄標題、話數、狀態、類別、類型、形式、地區、作者與出版社，支援五十音排序、收藏與 JSON 備份。">
+  <meta name="description" content="個人漫畫閱讀紀錄：記錄標題、話數、狀態、類別、類型、形式、地區、作畫、原作與出版社，支援五十音排序、收藏與 JSON 備份。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="漫畫紀錄">
@@ -49,7 +49,7 @@
     <div class="filter-row">
       <label class="filter-field filter-field--search">
         <span data-i18n="filter.search">搜尋</span>
-        <input type="search" id="filter-search" placeholder="標題或作者"
+        <input type="search" id="filter-search" placeholder="標題、作畫或原作"
                data-i18n-placeholder="filter.searchPlaceholder" autocomplete="off">
       </label>
 
@@ -267,9 +267,16 @@
 
         <div class="form-row">
           <label class="form-field">
-            <span data-i18n="form.author">作者</span>
+            <span data-i18n="form.author">作畫</span>
             <input type="text" id="field-author" name="author" autocomplete="off">
           </label>
+          <label class="form-field">
+            <span data-i18n="form.writer">原作</span>
+            <input type="text" id="field-writer" name="writer" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="form-row">
           <label class="form-field">
             <span data-i18n="form.publisher">出版社</span>
             <input type="text" id="field-publisher" name="publisher" autocomplete="off">

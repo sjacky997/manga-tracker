@@ -24,6 +24,7 @@ const MAX_LENGTH = Object.freeze({
   title: 200,
   kana: 200,
   author: 200,
+  writer: 200,
   publisher: 200,
   note: 5000,
 });
@@ -240,12 +241,19 @@ export function validateManga(data) {
     fieldErrors.totalChapters = t("val.totalBelowRead");
   }
 
-  /* ---- 作者、出版社、備註（可選） ---- */
+  /* ---- 作畫、原作、出版社、備註（可選） ---- */
   const author = toTrimmed(data.author);
   if (!isWithinMax(author, MAX_LENGTH.author)) {
     const msg = t("val.authorTooLong", { max: MAX_LENGTH.author });
     errors.push(msg);
     fieldErrors.author = msg;
+  }
+
+  const writer = toTrimmed(data.writer);
+  if (!isWithinMax(writer, MAX_LENGTH.writer)) {
+    const msg = t("val.writerTooLong", { max: MAX_LENGTH.writer });
+    errors.push(msg);
+    fieldErrors.writer = msg;
   }
 
   const publisher = toTrimmed(data.publisher);
@@ -470,6 +478,14 @@ export function validateField(field, value) {
       const author = toTrimmed(value);
       if (!isWithinMax(author, MAX_LENGTH.author)) {
         return t("val.authorTooLong", { max: MAX_LENGTH.author });
+      }
+      return "";
+    }
+
+    case "writer": {
+      const writer = toTrimmed(value);
+      if (!isWithinMax(writer, MAX_LENGTH.writer)) {
+        return t("val.writerTooLong", { max: MAX_LENGTH.writer });
       }
       return "";
     }
